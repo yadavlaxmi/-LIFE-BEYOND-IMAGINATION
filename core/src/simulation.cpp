@@ -36,6 +36,9 @@ json Simulation::new_game(const json& c) {
     s_["interview"] = nullptr;
     s_["weather"] = "clear";
     s_["next_invite"] = 1;
+    s_["vehicles"] = json::array();
+    s_["next_vehicle"] = 1;
+    s_["business"] = nullptr;
     clock_ = 7 * 60;
     events_ = json::array();
     generate_population();
@@ -63,6 +66,8 @@ void Simulation::new_hour() {
         s_["weather"] = r < 0.55 ? "clear" : r < 0.8 ? "haze" : r < 0.9 ? "rain" : "fog";
     }
     check_invites();
+    vehicles_hour();
+    business_hour();
     if (h >= 9 && h <= 20) hourly_social();
     for (auto& a : s_["player"]["applications"])
         if (a["status"] == "interview" && minute() > a["minute"].get<int64_t>() + 120) {
@@ -73,6 +78,7 @@ void Simulation::new_hour() {
 }
 void Simulation::new_day() {
     if (day() % 7 == 0) bill_rent();
+    business_day();
     auto& p = s_["player"];
     if (!p["job"].is_null() && (day() - 1) % 7 != 6 && p["job"]["last_day"].get<int>() < day() - 1 && p["job"]["start_day"].get<int>() < day()) {
         auto& j = p["job"];
@@ -113,6 +119,8 @@ json Simulation::execute(const json& c) {
         if (a == "say") return cmd_say(c);
         if (a == "apply_ai") return cmd_apply_ai(c);
         if (a == "invite_reply") return cmd_invite(c);
+        if (a.rfind("vehicle_", 0) == 0) return cmd_vehicle(c);
+        if (a.rfind("biz_", 0) == 0) return cmd_business(c);
         return cmd_simple(c);
     } catch (const json::exception& e) {
         return fail(std::string("Bad command data: ") + e.what());
@@ -130,7 +138,7 @@ json Simulation::snapshot() const {
     return {{"started", true}, {"player", s_["player"]}, {"minute", minute()}, {"tod", tod()}, {"day", day()},
             {"stamp", stamp(minute())}, {"weekend", weekend()}, {"weather", s_["weather"]}, {"contacts", contacts},
             {"invites", s_["invites"]}, {"messages", s_["messages"]}, {"transactions", s_["transactions"]},
-            {"log", s_["log"]}, {"notes", s_["notes"]}, {"interview", s_["interview"]}, {"suggestions", suggestions()}};
+            {"log", s_["log"]}, {"notes", s_["notes"]}, {"interview", s_["interview"]}, {"vehicles", s_["vehicles"]}, {"business", s_["business"]}, {"suggestions", suggestions()}};
 }
 json Simulation::save() const { return {{"game", "KS-1"}, {"version", kSaveVersion}, {"clock", clock_}, {"state", s_}}; }
 bool Simulation::load(const json& d, std::string& err) {
@@ -140,6 +148,9 @@ bool Simulation::load(const json& d, std::string& err) {
         if (!d.contains("state") || !d["state"].contains(k)) { err = std::string("The save is damaged (missing ") + k + ")."; return false; }
     if (!d["state"]["player"].is_object() || !d["clock"].is_number()) { err = "The save is damaged."; return false; }
     s_ = d["state"];
+    // Saves from before vehicles and businesses existed.
+    if (!s_.contains("vehicles")) { s_["vehicles"] = json::array(); s_["next_vehicle"] = 1; }
+    if (!s_.contains("business")) s_["business"] = nullptr;
     clock_ = d["clock"];
     events_ = json::array();
     rng_.seed(uint32_t(minute() * 31 + s_.value("seed", 1)));

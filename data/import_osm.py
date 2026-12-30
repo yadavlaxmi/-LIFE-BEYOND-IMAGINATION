@@ -128,6 +128,16 @@ for pid, (tx, tz) in want.items():
     c = centre(best["pts"]); f = best["face"]
     edge = max(((p[0] + q[0]) / 2 - c[0]) * f[0] + ((p[1] + q[1]) / 2 - c[1]) * f[1] for p, q in zip(best["pts"], best["pts"][1:] + best["pts"][:1]))
     places[pid] = dict(x=round(c[0] + f[0] * edge, 1), z=round(c[1] + f[1] * edge, 1), fx=f[0], fz=f[1])
+# Three units to let for the player's own cafe, and an open plot for the garage.
+for pid, t in dict(unit_lake=(425, 10), unit_gumti=(470, 370), unit_lane=(-90, 240), motors=(250, 90)).items():
+    best = min((b for b in builds if b.get("gen") and b["row"] == 0 and "place" not in b), key=lambda b: math.dist(centre(b["pts"]), t))
+    c = centre(best["pts"]); f = best["face"]; best["place"] = pid; best["kind"] = "shop"
+    edge = max(((p[0] + q[0]) / 2 - c[0]) * f[0] + ((p[1] + q[1]) / 2 - c[1]) * f[1] for p, q in zip(best["pts"], best["pts"][1:] + best["pts"][:1]))
+    places[pid] = dict(x=round(c[0] + f[0] * edge, 1), z=round(c[1] + f[1] * edge, 1), fx=f[0], fz=f[1])
+    if pid == "motors":
+        places[pid].update(cx=round(c[0], 1), cz=round(c[1], 1))
+        builds[:] = [b for b in builds if not b.get("gen") or (b.get("place") or "") not in ("motors",) and (b.get("place") or math.dist(centre(b["pts"]), c) > 17)]
+        trees_clear = c
 def nearest_road(x, z, away=0):
     p = min((q for r in roads if r["kind"] not in ("trunk",) and not r["bridge"] for q in r["pts"] if inside(*q, -20)), key=lambda q: math.dist(q, (x, z))); return p
 for pid, c in dict(temple=temple, metro=metro, park=garden).items():
@@ -149,6 +159,7 @@ for r in roads:
                 m = rnd.uniform(.3, .7); L = math.dist(a, b); o = r["w"] / 2 + 1.4
                 x, z = a[0] + (b[0] - a[0]) * m - (b[1] - a[1]) / L * o, a[1] + (b[1] - a[1]) * m + (b[0] - a[0]) / L * o
                 if inside(x, z) and clear_of_roads(x, z, .5) and not taken(x, z, .8): trees.append([round(x, 1), round(z, 1), round(rnd.uniform(.7, 1.2), 2)])
+trees = [t for t in trees if math.dist(t[:2], trees_clear) > 14]
 out = dict(name="Swaroop Nagar, Moti Jheel and Gumti", origin=[LAT0, LON0], bounds=[X0, X1, Z0, Z1], attribution="Map data (c) OpenStreetMap contributors, ODbL 1.0",
            roads=roads, buildings=builds, water=water, parks=parks, rail=rail, trees=trees, places=places,
            spots=[s for s in spots if s["kind"] in ("hospital", "bank", "station", "college", "school", "place_of_worship", "restaurant", "cafe", "cinema", "clothes", "hotel", "police", "artwork")])

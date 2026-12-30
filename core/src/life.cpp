@@ -97,6 +97,9 @@ json Simulation::suggestions() const {
     if (needv("hygiene") < 25) add("Take a bath", "home");
     if (p["job"].is_null() && p["applications"].empty()) add("Look at the Jobs app on your phone (Tab)", "");
     if (!p["job"].is_null() && p["job"]["last_day"].get<int>() != day() && !weekend()) add("Go to work today", p["job"]["place"]);
+    auto& biz = s_["business"];
+    if (!biz.is_null() && biz["stock"].get<int>() < 30) add("Your cafe is almost out of stock (phone, Business)", "mycafe");
+    for (auto& v : s_["vehicles"]) if (v["fuel"].get<double>() < 0.6) add("Your " + v["name"].get<std::string>() + " needs petrol", "motors");
     if (needv("happiness") < 40) add("Take a walk in Moti Jheel park", "park");
     if (s_["relationships"].size() < 3) add("Say hello to someone new", "");
     return out;

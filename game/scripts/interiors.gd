@@ -1,7 +1,7 @@
 class_name Interiors
 extends Node3D
 ## Original, fictional interiors. Each sits high above the city; doors move you.
-const LIST := ["home", "cafe", "shop", "office", "bank", "library", "school", "hospital"]
+const LIST := ["home", "cafe", "shop", "office", "bank", "library", "school", "hospital", "mycafe"]
 var rooms := {}                  # id -> {spawn, exit, points:[{pos,text,act}], stand:[[pos,yaw,sit]]}
 var _wood := City.mat(Color(.42, .27, .16), .6)
 var _white := City.mat(Color(.9, .89, .86))
@@ -37,8 +37,8 @@ func _shelf(p: Vector3, w: float, books: bool, yaw := 0.0) -> void:
 	_root = keep
 func _room(id: String, o: Vector3) -> void:
 	seed(hash(id)); _root = Node3D.new(); _root.position = o; add_child(_root)
-	var S: Vector3 = {"home": Vector3(6, 3, 5), "cafe": Vector3(11, 3.4, 9), "shop": Vector3(10, 3.3, 9), "office": Vector3(15, 3.2, 12), "bank": Vector3(11, 3.4, 9), "library": Vector3(14, 3.6, 11), "school": Vector3(12, 3.4, 10), "hospital": Vector3(15, 3.3, 11)}[id]
-	var wall: Color = {"home": Color(.55, .7, .68), "cafe": Color(.85, .62, .36), "shop": Color(.85, .82, .7), "office": Color(.86, .87, .88), "bank": Color(.78, .83, .88), "library": Color(.82, .76, .62), "school": Color(.86, .82, .6), "hospital": Color(.8, .88, .86)}[id]
+	var S: Vector3 = {"home": Vector3(6, 3, 5), "cafe": Vector3(11, 3.4, 9), "shop": Vector3(10, 3.3, 9), "office": Vector3(15, 3.2, 12), "bank": Vector3(11, 3.4, 9), "library": Vector3(14, 3.6, 11), "school": Vector3(12, 3.4, 10), "hospital": Vector3(15, 3.3, 11), "mycafe": Vector3(11, 3.4, 9)}[id]
+	var wall: Color = {"home": Color(.55, .7, .68), "cafe": Color(.85, .62, .36), "shop": Color(.85, .82, .7), "office": Color(.86, .87, .88), "bank": Color(.78, .83, .88), "library": Color(.82, .76, .62), "school": Color(.86, .82, .6), "hospital": Color(.8, .88, .86), "mycafe": Color(.35, .6, .58)}[id]
 	var hx := S.x / 2; var hz := S.z / 2; var wm := _c(wall, .9)
 	_b(Vector3(S.x, .2, S.z), Vector3(0, -.1, 0), _c(Color(.62, .56, .5) if id in ["home", "cafe", "library"] else Color(.78, .77, .74), .35))
 	_b(Vector3(S.x, .2, S.z), Vector3(0, S.y + .1, 0), _white)
@@ -60,11 +60,12 @@ func _room(id: String, o: Vector3) -> void:
 			_table(Vector3(.6, 0, -2)); _chair(Vector3(.6, 0, -1.35), 0); _shelf(Vector3(2.2, 0, -2.2), 1.2, true)
 			_b(Vector3(.6, .9, 1.4), Vector3(2.65, .45, .2), _c(Color(.35, .35, .37))); _b(Vector3(.25, .34, .25), Vector3(2.6, 1.07, .4), _steel, false); _b(Vector3(.06, 2, .9), Vector3(-2.97, 1, 1), _c(Color(.3, .45, .55)), false)
 			P.call(Vector3(-1.3, 0, -1.4), "Bed", "sleep"); P.call(Vector3(.6, 0, -1.1), "Study desk", "study"); P.call(Vector3(2, 0, .3), "Drink water", "water"); P.call(Vector3(-2.4, 0, 1), "Bathroom", "bathe")
-		"cafe":
+		"cafe", "mycafe":
 			_b(Vector3(5, 1.05, .7), Vector3(-1.5, .52, -2.6), _wood); _b(Vector3(5.1, .06, .8), Vector3(-1.5, 1.08, -2.6), _c(Color(.2, .15, .12), .3)); _shelf(Vector3(-2, 0, -4.2), 3, false)
 			for i in 3: _b(Vector3(.3, .35, .3), Vector3(-3 + i * .6, 1.28, -2.6), _steel, false)
 			for p in [Vector3(-3.5, 0, .3), Vector3(-1, 0, 1.4), Vector3(2.4, 0, -1), Vector3(3.8, 0, 1.6)]: _table(p, Vector3(.9, .05, .9)); _chair(p + Vector3(.75, 0, 0), PI / 2); _chair(p + Vector3(-.75, 0, 0), -PI / 2)
-			P.call(Vector3(-1.5, 0, -1.9), "Counter: food and drinks", "buy"); P.call(Vector3(3.6, 0, -3.4), "Kitchen: work", "work")
+			if id == "cafe": P.call(Vector3(-1.5, 0, -1.9), "Counter: food and drinks", "buy"); P.call(Vector3(3.6, 0, -3.4), "Kitchen: work", "work")
+			else: P.call(Vector3(-1.5, 0, -1.9), "Counter: serve customers", "serve"); P.call(Vector3(3.6, 0, -3.4), "Office: manage the cafe", "biz")
 			N.call(Vector3(-1.5, 0, -3.3), PI); N.call(Vector3(-2.75, 0, .3), PI / 2, true); N.call(Vector3(1.65, 0, -1), -PI / 2, true); N.call(Vector3(3.15, 0, -1), PI / 2, true); N.call(Vector3(-1.75, 0, 1.4), -PI / 2, true); N.call(Vector3(4, 0, -2.8), PI); N.call(Vector3(4.55, 0, 1.6), PI / 2, true)
 		"shop":
 			for x in [-3, 0, 3]: _shelf(Vector3(x, 0, -4.1), 2.7, false)

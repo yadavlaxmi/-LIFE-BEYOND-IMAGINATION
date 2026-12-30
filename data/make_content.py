@@ -9,7 +9,8 @@ places = [
     P("bank", "Ganga Sahakari Bank", 10, 17, closed_sunday=True, fictional=True),
     P("library", "Moti Jheel Reading Room", 8, 21, fictional=True),
     P("school", "Arya Vidya Coaching", 7, 20, closed_sunday=True, fictional=True),
-    P("hospital", "LLR Hospital"), P("park", "Moti Jheel park", 5, 22), P("temple", "JK Temple", 5, 22), P("metro", "Moti Jheel metro station", 6, 22)]
+    P("hospital", "LLR Hospital"), P("park", "Moti Jheel park", 5, 22), P("temple", "JK Temple", 5, 22), P("motors", "Gumti Motors and petrol", 6, 23, fictional=True), P("mycafe", "Your cafe", fictional=True),
+    P("metro", "Moti Jheel metro station", 6, 22)]
 items = [dict(id=a, name=b, price=c, effects=d, minutes=m, **k) for a, b, c, d, m, k in [
     ("chai", "Kulhad chai", 15, dict(thirst=12, energy=6, happiness=4), 10, {}),
     ("coffee", "Filter coffee", 60, dict(thirst=10, energy=14, happiness=3), 12, {}),
@@ -87,7 +88,11 @@ replies = {
 replies["help_no"]["hinglish"] = ["Madad karna chaht{a} hoon, par abhi hum ek dusre ko zyada jaante nahi."]
 flavour = dict(cheerful=R(["Haha!", "Oh wow!"], ["Arre waah!", "Haha!"], ["अरे वाह!"]), reserved=R(["Hmm.", "Well..."], ["Ji.", "Hmm."], ["जी।"]), witty=R(["Ah, the big question.", "Breaking news:"], ["Dekho bhai,", "Kanpuria style mein bolun toh,"], ["देखिए जनाब,"]), blunt=R(["Look,", "Straight answer:"], ["Seedhi baat:", "Suno,"], ["सीधी बात:"]))
 messages = ["Kya chal raha hai? Long time!", "Moti Jheel is so nice this evening. You should come out.", "How was your day?", "Aaj chai bahut acchi bani thi. Thought of you.", "All good with you? Tell me if you need anything."]
-out = dict(places=places, items=items, education=education, skills=skills, careers=careers, interview=interview, backgrounds=backgrounds, population=population, interests=interests, replies=replies, flavour=flavour, messages=messages)
+vehicles = [dict(id=i, name=n, kind=k, price=p, rent=r, tank=t, kmpl=e, top=s, wear=w) for i, n, k, p, r, t, e, s, w in [
+    ("scooter_used", "Used scooter", "scooter", 18000, 200, 5, 42, 14, 1.6), ("scooter_new", "New scooter", "scooter", 78000, 0, 6, 50, 17, .8),
+    ("car_used", "Used hatchback", "car", 145000, 900, 35, 15, 22, 1.4), ("car_new", "New hatchback", "car", 480000, 0, 37, 20, 26, .7)]]
+units = [dict(id="unit_lake", name="Moti Jheel lakeside unit", rent=4500, footfall=1.3), dict(id="unit_gumti", name="Gumti market unit", rent=3200, footfall=1.05), dict(id="unit_lane", name="Coaching lane unit", rent=1900, footfall=.75)]
+out = dict(vehicles=vehicles, units=units, petrol=98, places=places, items=items, education=education, skills=skills, careers=careers, interview=interview, backgrounds=backgrounds, population=population, interests=interests, replies=replies, flavour=flavour, messages=messages)
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game", "data", "content.json")
 json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("content.json:", len(careers), "careers,", len(jobs), "NPC jobs,", population["count"], "people")

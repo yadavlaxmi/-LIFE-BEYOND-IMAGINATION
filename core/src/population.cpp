@@ -36,11 +36,13 @@ json Simulation::where_is(const json& n) const {
     int t = tod() - n["offset"].get<int>();
     int st = n["start"].get<int>() * 60, en = st + n["hours"].get<int>() * 60;
     auto at = [](const json& p, const char* d) { return json{{"place", p}, {"doing", d}}; };
-    bool works = !weekend() || n["work"] == "cafe" || n["work"] == "shop" || n["work"] == "hospital";
+    bool works = !weekend() || n["work"] == "cafe" || n["work"] == "shop" || n["work"] == "hospital" || n["work"] == "mycafe";
     if (t < 6 * 60 || t >= 22 * 60 + 30) return at(n["home"], "sleeping");
     if (works && t >= st && t < en) return at(n["work"], "working");
     if (t < 7 * 60 + 30 && n["id"].get<int>() % 4 == 0) return at("park", "on a morning walk");
     if (!works && t >= 10 * 60 && t < 13 * 60) return at(n["id"].get<int>() % 2 ? "temple" : "shop", "enjoying the holiday");
+    auto& biz = s_["business"];
+    if (!biz.is_null() && biz["trading"].get<bool>() && n["id"].get<int>() % 11 == 3 && t >= std::max(en, 17 * 60) && t < 20 * 60) return at("mycafe", "having chai");
     if (t >= std::max(en, 16 * 60 + 30) && t < 20 * 60 + 30) return at(n["evening"], "relaxing");
     // People at home still step out: a different third of them each hour.
     if ((n["id"].get<int>() + tod() / 60) % 3 == 0) return at(n["home"], "walking in the lane");

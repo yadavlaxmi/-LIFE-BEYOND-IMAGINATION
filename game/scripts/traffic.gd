@@ -7,6 +7,7 @@ var out := {}                    # node -> [[next, width], ...]
 var cars: Array = []
 var trains: Array = []
 var night := 0.0
+var parked: Array = []           # The player's vehicles; traffic waits behind them.
 static var _mesh := {}
 func setup(c: City, p: Player) -> void:
 	city = c; player = p
@@ -24,8 +25,10 @@ func setup(c: City, p: Player) -> void:
 				var m := City._box(b[0], City.mat(b[2], .35, .2)); m.position = b[1]; n.add_child(m)
 			coaches.append(n)
 		trains.append({"curve": cv, "n": coaches, "d": randf() * cv.get_baked_length(), "dir": 1.0 if trains.size() % 2 == 0 else -1.0})
-func _body(kind: String) -> Node3D:
-	var r := Node3D.new(); var glass := City.mat(Color(.06, .08, .1), .1, .3); var tyre := City.mat(Color(.05, .05, .05))
+func body(kind: String, own := false) -> Node3D:
+	var r := Node3D.new(); var glass := City.mat(Color(.06, .08, .1), .1, .3)
+	if own: glass = City.mat(Color(.35, .45, .5, .3), .08, .2); glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var tyre := City.mat(Color(.05, .05, .05))
 	var b := func(s: Vector3, p: Vector3, m: Material) -> void: var x := City._box(s, m); x.position = p; r.add_child(x)
 	var wheel := func(x: float, z: float, rad: float) -> void:
 		var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = rad; c.bottom_radius = rad; c.height = .18; c.radial_segments = 14; m.mesh = c; m.material_override = tyre; m.rotation.z = PI / 2; m.position = Vector3(x, rad, z); r.add_child(m)
@@ -43,11 +46,15 @@ func _body(kind: String) -> Node3D:
 		"scooter":
 			L = 1.8; var c := City.mat(Human.CLOTH.pick_random(), .35)
 			b.call(Vector3(.3, .35, .9), Vector3(0, .6, .35), c); b.call(Vector3(.36, .7, .1), Vector3(0, .65, -.45), c); b.call(Vector3(.6, .05, .05), Vector3(0, 1.05, -.42), tyre); wheel.call(0, -.62, .24); wheel.call(0, .65, .24)
-			var h := Human.new(); r.add_child(h); h.setup(Human.random_look(randi(), randf() < .4)); h.sitting = true; h.position = Vector3(0, .28, .25)
+			if not own:
+				var h := Human.new(); r.add_child(h); h.setup(Human.random_look(randi(), randf() < .4)); h.sitting = true; h.position = Vector3(0, .28, .25)
 		_:
 			var c := City.mat([Color(.85, .85, .86), Color(.75, .1, .1), Color(.2, .22, .26), Color(.6, .63, .66), Color(.12, .25, .5)].pick_random(), .25, .35)
 			b.call(Vector3(1.62, .62, 3.9), Vector3(0, .62, 0), c); b.call(Vector3(1.45, .52, 2.1), Vector3(0, 1.18, .2), glass); b.call(Vector3(1.4, .07, 1.8), Vector3(0, 1.46, .22), c)
 			for s in [-1, 1]: wheel.call(s * .74, -1.2, .31); wheel.call(s * .74, 1.2, .31)
+			if own:   # Clear glass needs visible pillars to hold the roof up.
+				for s in [-1, 1]:
+					for z in [-.66, .3, 1.1]: b.call(Vector3(.05, .54, .07), Vector3(s * .68, 1.18, z), c)
 	var w := .5 if kind in ["car", "bus"] else .0
 	for s in ([-1, 1] if w > 0 else [0]):
 		var hl := City._box(Vector3(.22, .14, .05), head_mat()); hl.position = Vector3(s * w * (1.9 if kind == "bus" else 1.1), .72, -L / 2 + (.02 if kind != "scooter" else .3)); r.add_child(hl)
@@ -69,7 +76,7 @@ func _spawn() -> void:
 		var d := a.distance_to(player.global_position)
 		if d < 70 or d > 190: continue
 		var kind: String = "scooter" if e[2] < 8 else ["car", "car", "auto", "auto", "auto", "scooter", "scooter", "bus" if e[2] > 11 else "auto"].pick_random()
-		var n := _body(kind); add_child(n)
+		var n := body(kind); add_child(n)
 		var body := AnimatableBody3D.new(); body.sync_to_physics = false; var cs := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = Vector3(1.6 if kind != "scooter" else .7, 1.6, n.get_meta("len")); cs.shape = s; cs.position.y = .9; body.add_child(cs); n.add_child(body)
 		cars.append({"n": n, "a": e[0], "b": e[1], "w": e[2], "t": 0.0, "v": 0.0, "max": {"bus": 7.0, "auto": 7.5, "scooter": 9.0}.get(kind, 9.5) * (1.0 if e[2] > 8 else .6), "len": n.get_meta("len"), "horn": 0.0})
 		n.position = a + Vector3.UP * .08
@@ -98,6 +105,7 @@ func _process(dt: float) -> void:
 			c.horn -= dt
 			if c.horn <= 0: c.horn = randf_range(3, 7); Sfx.play_at("horn", n, -6)
 		for o in cars: if o != c and ahead.call(o.n.position, (c.len + o.len) / 2 + 2.5) and fwd.dot(-o.n.global_basis.z) > .2: stop = true
+		for o in parked: if ahead.call(o.position, c.len / 2 + 5): stop = true
 		if stop: want = 0
 		c.v = move_toward(c.v, want, dt * (9 if want < c.v else 3))
 		c.t += c.v * dt

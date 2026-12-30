@@ -1,12 +1,17 @@
 # Relative paths only: the project folder name has spaces and a semicolon.
 CXX ?= g++
-FLAGS := -std=c++17 -O1 -fPIC -Wall -Wextra -Icore/include -isystem core/third_party
+PCH := core/build/pch/ks1/simulation.hpp.gch
+FLAGS := -std=c++17 -O1 -fPIC -Wall -Wextra -Icore/build/pch -Icore/include -isystem core/third_party
 SRC := $(wildcard core/src/*.cpp)
 OBJ := $(SRC:core/src/%.cpp=core/build/%.o)
 GC := tools/godot-cpp
 .PHONY: all test bridge play clean
 all: bridge
-core/build/%.o: core/src/%.cpp core/include/ks1/simulation.hpp
+# Compile the large JSON header once and reuse it.
+$(PCH): core/include/ks1/simulation.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(FLAGS) -w -x c++-header $< -o $@
+core/build/%.o: core/src/%.cpp core/include/ks1/simulation.hpp $(PCH)
 	@mkdir -p core/build
 	$(CXX) $(FLAGS) -c $< -o $@
 core/build/test_core: core/tests/test_core.cpp $(OBJ)

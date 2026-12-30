@@ -6,14 +6,15 @@ signal load_slot(slot: String)
 signal save_slot(slot: String)
 signal to_menu
 signal travel(place: String)
+signal rescue(vehicle: int)
 signal closed
-const INK := Color(.05, .075, .12, .93); const AMBER := Color(.96, .65, .16); const PALE := Color(.92, .93, .9); const DIM := Color(.62, .67, .72)
+const INK := Color(.05, .075, .12, .96); const AMBER := Color(.96, .65, .16); const PALE := Color(.92, .93, .9); const DIM := Color(.62, .67, .72)
 static var _font: Font
 var root := Control.new()
 var hud := Control.new()
 var screen: Control                # The open screen, if any.
 var kind := ""
-var prompt := Label.new(); var clock := Label.new(); var money := Label.new(); var doing := Label.new(); var tip := Label.new()
+var prompt := Label.new(); var clock := Label.new(); var money := Label.new(); var doing := Label.new(); var tip := Label.new(); var dash := Label.new()
 var bars := {}
 var toasts := VBoxContainer.new()
 var mini := MiniMap.new()
@@ -55,6 +56,7 @@ func open(k: String, title: String, size := Vector2(760, 560), right := false) -
 	var pc := PanelContainer.new(); pc.custom_minimum_size = size; screen.add_child(pc)
 	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT if right else Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE, 24 if right else 0)
 	pc.grow_vertical = Control.GROW_DIRECTION_BOTH; pc.grow_horizontal = Control.GROW_DIRECTION_BEGIN if right else Control.GROW_DIRECTION_BOTH
+	toasts.offset_left = -838 if right else -358; toasts.offset_right = -498 if right else -18   # Keep messages beside the phone.
 	var v := VBoxContainer.new(); pc.add_child(v)
 	if title != "": lab(v, title, 26, AMBER)
 	if Sim.running: hud.modulate.a = 0.0 if k in ["map", "pause", "slots", "settings", "controls"] else 1.0
@@ -64,7 +66,7 @@ func scroll(p: Node) -> VBoxContainer:
 	var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.add_child(v); return v
 func shut(tell := true) -> void:
 	if screen: screen.queue_free(); screen = null
-	kind = ""; hud.modulate.a = 1.0
+	kind = ""; hud.modulate.a = 1.0; toasts.offset_left = -358; toasts.offset_right = -18
 	if tell: closed.emit()
 func black(t := .35) -> void: var w := create_tween(); w.tween_property(fade, "color:a", 1.0, t); await w.finished
 func clear(t := .5) -> void: var w := create_tween(); w.tween_property(fade, "color:a", 0.0, t); await w.finished
@@ -92,6 +94,7 @@ func _hud() -> void:
 	hud.add_child(prompt); prompt.add_theme_font_size_override("font_size", 20); prompt.add_theme_stylebox_override("normal", sb(INK, 8, 12)); prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH; prompt.offset_top = -120; prompt.offset_bottom = -80
 	hud.add_child(tip); tip.add_theme_font_size_override("font_size", 15); tip.add_theme_color_override("font_outline_color", Color.BLACK); tip.add_theme_constant_override("outline_size", 5); tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); tip.grow_horizontal = Control.GROW_DIRECTION_BOTH; tip.offset_top = -46
+	hud.add_child(dash); dash.add_theme_font_size_override("font_size", 22); dash.add_theme_stylebox_override("normal", sb(INK, 10, 14)); dash.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; dash.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 18); dash.grow_horizontal = Control.GROW_DIRECTION_BEGIN; dash.grow_vertical = Control.GROW_DIRECTION_BEGIN; dash.visible = false
 	set_prompt("")
 func set_prompt(t: String) -> void: prompt.text = t; prompt.visible = t != "" and screen == null
 static func rs(n: Variant) -> String:
@@ -129,7 +132,7 @@ func slots(saving: bool, back: Callable) -> void:
 	btn(v, "Back", back)
 func controls(back: Callable) -> void:
 	var v := open("controls", "Controls", Vector2(460, 0))
-	for k in [["W A S D", "Walk"], ["Shift", "Run"], ["Space", "Jump"], ["Mouse, wheel", "Look, zoom"], ["E", "Talk, use, enter"], ["Tab", "Phone"], ["M", "Map and auto-rickshaw"], ["V", "First or third person"], ["Esc", "Pause, close"]]: var h := HBoxContainer.new(); v.add_child(h); lab(h, k[0], 16, AMBER).custom_minimum_size.x = 160; lab(h, k[1])
+	for k in [["W A S D", "Walk"], ["Shift", "Run"], ["Space", "Jump"], ["Mouse, wheel", "Look, zoom"], ["E", "Talk, use, enter, get in or out"], ["W A S D, Space", "Drive, handbrake"], ["H", "Horn"], ["Tab", "Phone"], ["M", "Map and auto-rickshaw"], ["V", "First or third person"], ["Esc", "Pause, close"]]: var h := HBoxContainer.new(); v.add_child(h); lab(h, k[0], 16, AMBER).custom_minimum_size.x = 160; lab(h, k[1])
 	btn(v, "Back", back)
 func settings(back: Callable) -> void:
 	var v := open("settings", "Settings", Vector2(460, 0)); var ks := Settings.PRESETS.keys()
@@ -185,7 +188,7 @@ func phone(app := "") -> void:
 	var v := open("phone", {"": "Phone"}.get(app, app), Vector2(430, 640), true); var s: Dictionary = Sim.snap; var p: Dictionary = s.player; var b := scroll(v)
 	match app:
 		"":
-			for a in ["Jobs", "Bank", "Contacts", "Messages", "Plans", "Me", "News", "Notes"]:
+			for a in ["Jobs", "Bank", "Contacts", "Messages", "Plans", "Vehicles", "Business", "Me", "News", "Notes"]:
 				var n := {"Messages": s.messages.size(), "Plans": s.invites.filter(func(i): return i.status == "pending").size()}.get(a, 0) as int; btn(b, a + ("  (%d)" % n if n > 0 else ""), func(): phone(a)).alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn(b, "Map and auto-rickshaw", map).alignment = HORIZONTAL_ALIGNMENT_LEFT
 		"Jobs":
@@ -231,6 +234,12 @@ func phone(app := "") -> void:
 			for i in iv:
 				lab(b, "%s: %s\n%s (%s)" % [i.who, Sim.place(i.place).name, i.when, i.status], 16, PALE, true)
 				if i.status == "pending": var h := HBoxContainer.new(); b.add_child(h); btn(h, "Accept", func(): say_result(Sim.cmd("invite_reply", {"invite": i.id, "accept": true})); phone("Plans")); btn(h, "Decline", func(): say_result(Sim.cmd("invite_reply", {"invite": i.id, "accept": false})); phone("Plans"))
+		"Vehicles":
+			if s.vehicles.is_empty(): lab(b, "You have no vehicle. Gumti Motors sells and rents them.", 15, DIM, true)
+			for x in s.vehicles:
+				lab(b, x.name + (" (rented)" if x.rented_until != null else ""), 18, AMBER); lab(b, "Petrol %.1f of %d litres. Condition %d of 100. %.1f km driven.%s" % [x.fuel, x.tank, x.condition, x.km, " Parked on a main road!" if x.on_road else ""], 14, DIM, true)
+				btn(b, "Bring it here with a litre of petrol, ₹300", func(): rescue.emit(int(x.id)))
+		"Business": business(b, s.business)
 		"Me":
 			lab(b, "%s, %d" % [p.name, p.age], 20, AMBER); lab(b, "%s. Reputation %d, confidence %d." % [Sim.content.education[p.education].name, p.reputation, p.confidence], 14, DIM, true)
 			for k in p.skills: var h := HBoxContainer.new(); b.add_child(h); lab(h, Sim.content.skills[k], 15).custom_minimum_size.x = 170; var pb := ProgressBar.new(); pb.value = p.skills[k]; pb.custom_minimum_size = Vector2(170, 16); h.add_child(pb)
@@ -241,9 +250,29 @@ func phone(app := "") -> void:
 			e.text_submitted.connect(ok); btn(b, "Save note", ok); var n: Array = s.notes.duplicate(); n.reverse(); for x in n: lab(b, x.at, 12, DIM); lab(b, x.text, 15, PALE, true)
 	var h := HBoxContainer.new(); v.add_child(h); if app != "": btn(h, "Back", phone)
 	btn(h, "Close (Tab)", shut)
+func num(p: Node, t: String, lo: int, hi: int, val: int, step := 1) -> SpinBox:
+	var h := HBoxContainer.new(); p.add_child(h); lab(h, t, 15).custom_minimum_size.x = 150; var x := SpinBox.new(); x.min_value = lo; x.max_value = hi; x.step = step; x.value = val; h.add_child(x); return x
+func business(b: Node, z: Variant) -> void:
+	if z == null: lab(b, "You don't run a business. Look for a green TO LET sign: by Moti Jheel, in Gumti market, or in the coaching lane.", 15, DIM, true); return
+	var run := func(c: String, a := {}) -> void: say_result(Sim.cmd(c, a)); phone("Business")
+	lab(b, z.name, 20, AMBER); lab(b, "Till %s.  Stock %d servings.  Customers %d%% happy." % [rs(z.till), z.stock, z.satisfaction], 15, PALE, true)
+	lab(b, "Today: %d served, %d turned away, %s sales." % [z.today.served, z.today.lost, rs(z.today.sales)], 14, DIM, true)
+	if z.staff.is_empty(): lab(b, "Nobody is serving. Hire someone, or serve at the counter yourself.", 14, Color(1, .6, .4), true)
+	var q := num(b, "Buy servings, ₹14", 20, 600, 100, 20); btn(b, "Buy stock", func(): run.call("biz_stock", {"units": int(q.value)}))
+	var pr := num(b, "Price of a serving", 10, 100, z.price); var o := num(b, "Opens at", 5, 22, z.open); var k := num(b, "Closes at", 7, 24, z.close); var on := CheckBox.new(); on.text = "Open for business"; on.button_pressed = z.trading; b.add_child(on)
+	btn(b, "Save price and hours", func(): run.call("biz_set", {"price": int(pr.value), "open": int(o.value), "close": int(k.value), "trading": on.button_pressed}))
+	var m := num(b, "Money", 100, 500000, maxi(100, int(z.till)), 100); var h := HBoxContainer.new(); b.add_child(h); btn(h, "Take from till", func(): run.call("biz_take", {"amount": int(m.value)}), z.till > 0); btn(h, "Put into till", func(): run.call("biz_add", {"amount": int(m.value)}))
+	btn(b, "Put up posters, ₹600 for 3 days", func(): run.call("biz_ad"), z.ad_until <= Sim.snap.minute)
+	lab(b, "Staff, ₹450 a day each", 17, AMBER); for w in z.staff: btn(b, "Let %s go" % w.name, func(): choose("Let %s go?" % w.name, [["Yes, let them go", func(): run.call("biz_fire", {"id": int(w.id)})]]))
+	if z.staff.size() < 3: for c in Sim.cmd("biz_candidates").people: btn(b, "Hire %s, %s, %s" % [c.name, c.job, c.style], func(): run.call("biz_hire", {"id": int(c.id)}))
+	lab(b, "Last days", 17, AMBER); var hs: Array = z.history.duplicate(); hs.reverse(); for d in hs.slice(0, 7): lab(b, "Day %d: %s sales, %s %s" % [d.day, rs(d.sales), "loss" if d.profit < 0 else "profit", rs(absi(int(d.profit)))], 14, DIM)
+	btn(b, "Close the cafe for good", func(): choose("Close the cafe for good?", [["Yes, close it", func(): run.call("biz_close")]], "You get the till money back, but not the deposit."))
+func ask(title: String, note: String, hint: String, ok_text: String, cb: Callable) -> void:
+	var v := open("ask", title, Vector2(480, 0)); lab(v, note, 15, DIM, true); var e := LineEdit.new(); e.max_length = 24; e.placeholder_text = hint; v.add_child(e); var go := func(_t = "") -> void: if e.text.strip_edges() != "": cb.call(e.text.strip_edges())
+	e.text_submitted.connect(go); btn(v, ok_text, go); btn(v, "Close", shut); e.grab_focus()
 func map() -> void:
 	var v := open("map", "Swaroop Nagar, Moti Jheel and Gumti", Vector2(1080, 640)); var h := HBoxContainer.new(); h.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(h)
 	var m := MiniMap.new(); m.city = mini.city; m.player = mini.player; m.big = true; m.home = mini.home; m.custom_minimum_size = Vector2(700, 540); m.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(m)
 	var s := VBoxContainer.new(); s.custom_minimum_size.x = 310; h.add_child(s); lab(s, "Take an auto-rickshaw", 18, AMBER)
-	for id in MiniMap.PLACES: var d: float = world.outside_pos().distance_to(mini.city.door(id)); btn(s, "%s, %d m, %s%s" % [Sim.place(id).name, d, rs(maxi(20, int(20 + d / 1000 * 14))), "" if Sim.is_open(id) else " (closed)"], func(): travel.emit(id)).add_theme_font_size_override("font_size", 14)
+	for id in MiniMap.places(): var d: float = world.outside_pos().distance_to(mini.city.door(id)); btn(s, "%s, %d m, %s%s" % [Sim.place(id).name, d, rs(maxi(20, int(20 + d / 1000 * 14))), "" if Sim.is_open(id) else " (closed)"], func(): travel.emit(id)).add_theme_font_size_override("font_size", 14)
 	btn(s, "Close (M)", shut)

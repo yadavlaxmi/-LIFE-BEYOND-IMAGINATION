@@ -9,10 +9,13 @@ var active := false
 var first_person := false
 var yaw := 0.0
 var pitch := -0.2
-var _stam := 0.0
+var ride: Vehicle = null
+var _idle := 9.0
+var zoom := 3.4                 # Camera distance in third person.
+var shape: CollisionShape3D
 func _ready() -> void:
 	var cs := CollisionShape3D.new(); var c := CapsuleShape3D.new()
-	c.radius = 0.3; c.height = 1.75; cs.shape = c; cs.position.y = 0.89; add_child(cs)
+	c.radius = 0.3; c.height = 1.75; cs.shape = c; cs.position.y = 0.89; add_child(cs); shape = cs
 	floor_snap_length = 0.4
 	human.steps_sound = true
 	add_child(human)
@@ -24,17 +27,30 @@ func _ready() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not active: return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_idle = 0.0
 		yaw -= e.relative.x * 0.01 * Settings.sensitivity; pitch = clampf(pitch - e.relative.y * 0.01 * Settings.sensitivity, -1.3, 1.1)
 	elif e is InputEventMouseButton and e.pressed:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP: arm.spring_length = maxf(1.6, arm.spring_length - 0.4)
-		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: arm.spring_length = minf(8.0, arm.spring_length + 0.4)
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: zoom = maxf(1.6, zoom - 0.4)
+		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom = minf(8.0, zoom + 0.4)
 	elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_V: set_first(not first_person)
 func set_first(v: bool) -> void:
-	first_person = v; human.visible = not v
+	first_person = v; human.visible = not v and ride == null
+	if ride: ride.rider.visible = not v
 	arm.position.x = 0.0 if v else 0.35
+func board(v: Vehicle) -> void:
+	ride = v; shape.disabled = true; velocity = Vector3.ZERO; human.speed = 0; arm.add_excluded_object(v.get_rid()); zoom = 6.0 if v.kind == "car" else 4.2; yaw = v.rotation.y; pitch = -.16; v.start(self); set_first(first_person)
+func alight(p: Vector3) -> void:
+	var v := ride; ride = null; v.stop_engine(); arm.remove_excluded_object(v.get_rid()); zoom = 3.4; global_position = p; shape.disabled = false; pivot.position = Vector3(0, 1.55, 0); set_first(first_person)
 func _physics_process(dt: float) -> void:
+	# A spring arm moves its camera itself, so first person is simply length 0.
+	arm.spring_length = 0.0 if first_person else zoom
+	if ride:
+		global_position = ride.global_position; _idle += dt
+		if _idle > 1.2 and absf(ride.speed) > 1.0: yaw = lerp_angle(yaw, ride.rotation.y, 1 - exp(-dt * 3)); pitch = lerpf(pitch, -.16, 1 - exp(-dt * 2))
+		pivot.position = (ride.eye().rotated(Vector3.UP, ride.rotation.y)) if first_person else Vector3(0, 1.5, 0); pivot.rotation = Vector3(pitch, yaw, 0)
+		return
+	pivot.position.y = 1.63 if first_person else 1.55
 	pivot.rotation = Vector3(pitch, yaw - rotation.y, 0)
-	if first_person: cam.position = Vector3(0, 0.08, -arm.get_hit_length())
 	var dir := Vector2.ZERO
 	if active:
 		dir.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))

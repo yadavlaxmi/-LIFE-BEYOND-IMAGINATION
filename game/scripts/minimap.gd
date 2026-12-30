@@ -1,6 +1,7 @@
 class_name MiniMap
 extends Control
-const PLACES := ["home", "cafe", "shop", "office", "bank", "library", "school", "hospital", "park", "temple", "metro"]
+const PLACES := ["home", "cafe", "shop", "office", "bank", "library", "school", "hospital", "park", "temple", "metro", "motors"]
+static func places() -> Array: return PLACES + (["mycafe"] if Sim.snap.get("business") != null else [])
 var city: City
 var player: Player
 var big := false
@@ -23,7 +24,7 @@ func _draw() -> void:
 		if r.w < 4 or (not big and not r.pts.any(func(q): return absf(q[0] - c.x) < R and absf(q[1] - c.z) < R)): continue
 		var a := PackedVector2Array(); for q in r.pts: a.append(f.call(q[0], q[1]))
 		draw_polyline(a, Color(.75, .68, .5) if r.w > 8 else Color(.45, .5, .56), maxf(1.0, r.w * sc * .8), true)
-	for id in PLACES:
+	for id in places():
 		var d := city.door(id); var q: Vector2 = f.call(d.x, d.z); if not big: q = q.clamp(Vector2(7, 7), size - Vector2(7, 7))
 		if not big and Vector2(d.x - c.x, d.z - c.z).length() > 400: continue
 		draw_circle(q, 6 if big else 4, UI.AMBER); if big: draw_string_outline(UI.font(), q + Vector2(9, 5), Sim.place(id).name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color.BLACK); draw_string(UI.font(), q + Vector2(9, 5), Sim.place(id).name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.PALE)

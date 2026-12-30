@@ -18,7 +18,7 @@ var _nodes := {}
 func build() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/district.json"))
 	facade = _shader("facade"); ground = _shader("ground")
-	_ground(); _roads(); _areas(); _buildings(); _trees(); _lamps(); _metro(); _temple(); _labels()
+	_ground(); _roads(); _areas(); _buildings(); _trees(); _lamps(); _metro(); _temple(); _labels(); garage(); to_let()
 	Settings.changed.connect(_view_range)
 	_view_range()
 
@@ -334,10 +334,30 @@ func _labels() -> void:
 	for s in data.spots:
 		var l := _sign(s.name, Vector3(s.x, 7.5, s.z), 48, Color(.85, .93, 1)); l.visibility_range_end = 70
 	for id in data.places:
-		if id.begins_with("home_zone") or id in ["temple", "metro"]: continue
+		if id.begins_with("home_zone") or id.begins_with("unit_") or id in ["temple", "metro"]: continue
 		var p: Dictionary = data.places[id]
 		_sign(Sim.place(id).name, Vector3(p.x + p.fx * 0.6, 4.6, p.z + p.fz * 0.6), 60, Color(1, .75, .25))
 
+func garage() -> void:
+	# Open forecourt: canopy, two pumps, kiosk and a repair bay.
+	var p: Dictionary = data.places.motors; var root := Node3D.new(); root.position = Vector3(p.cx, 0, p.cz); root.rotation.y = atan2(p.fx, p.fz); add_child(root)
+	var body := StaticBody3D.new(); root.add_child(body); var red := mat(Color(.75, .16, .12), .5); var white := mat(Color(.85, .85, .83), .6)
+	for b in [[Vector3(15, .04, 13), Vector3(0, .02, 0), mat(Color(.5, .49, .47)), false], [Vector3(9, .45, 5), Vector3(0, 4.4, 2.6), red, false], [Vector3(9.04, .16, 5.04), Vector3(0, 4.4, 2.6), white, false], [Vector3(.3, 4.2, .3), Vector3(-3.6, 2.1, 2.6), white, true], [Vector3(.3, 4.2, .3), Vector3(3.6, 2.1, 2.6), white, true],
+		[Vector3(.7, 1.5, .45), Vector3(-1.6, .75, 2.6), red, true], [Vector3(.7, 1.5, .45), Vector3(1.6, .75, 2.6), red, true], [Vector3(.5, .3, .47), Vector3(-1.6, 1.15, 2.6), mat(Color(.05, .06, .07), .2), false], [Vector3(.5, .3, .47), Vector3(1.6, 1.15, 2.6), mat(Color(.05, .06, .07), .2), false],
+		[Vector3(6, 3.2, 3.6), Vector3(-3.6, 1.6, -4.4), white, true], [Vector3(2.4, 1.2, .06), Vector3(-3.6, 1.7, -2.57), mat(Color(.1, .15, .2), .1), false], [Vector3(6.2, .25, 5), Vector3(3.8, 3.2, -3.8), red, false], [Vector3(6.2, 3.1, .2), Vector3(3.8, 1.55, -6.2), white, true]]:
+		var m := _box(b[0], b[2]); m.position = b[1]; root.add_child(m)
+		if b[3]: var cs := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = b[0]; cs.shape = s; cs.position = b[1]; body.add_child(cs)
+	var l := OmniLight3D.new(); l.position = Vector3(0, 3.8, 2.6); l.omni_range = 14; l.light_energy = 0; l.add_to_group("night_lights"); root.add_child(l)
+func to_let() -> void:
+	for id in ["unit_lake", "unit_gumti", "unit_lane"]: var p: Dictionary = data.places[id]; var l := _sign("TO LET", Vector3(p.x + p.fx * .6, 3.9, p.z + p.fz * .6), 60, Color(.6, 1, .7)); l.set_meta("unit", id); l.add_to_group("units"); l.visibility_range_end = 90
+func refresh_units() -> void:
+	var b: Variant = Sim.snap.get("business")
+	for l in get_tree().get_nodes_in_group("units"): l.text = b.name if b != null and b.unit == l.get_meta("unit") else "TO LET"
+func on_main_road(p: Vector3) -> bool:
+	for e in road_edges:
+		if e[2] >= 9: var a := graph.get_point_position(e[0]); var b := graph.get_point_position(e[1]); var q := Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0, p.z), a, b); if q.distance_to(Vector3(p.x, 0, p.z)) < e[2] / 2: return true
+	return false
 func door(id: String) -> Vector3:
+	if id == "mycafe": id = Sim.snap.business.unit if Sim.snap.get("business") != null else "unit_lake"
 	var p: Dictionary = data.places[id]
 	return Vector3(p.x + p.fx * 1.1, 0.1, p.z + p.fz * 1.1)

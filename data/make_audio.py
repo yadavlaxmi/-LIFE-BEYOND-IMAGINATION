@@ -29,6 +29,7 @@ for _ in range(22):
     for k in range(R.randint(1, 4)): put(b, c, s + k * .17, .5)
 save("birds", loop(b))
 save("crickets", loop([math.sin(6.2832 * 4300 * i / SR) * max(0, math.sin(6.2832 * 22 * i / SR)) * (1 if (i / SR) % .9 < .45 else 0) for i in range(int(4.5 * SR))]))
+save("engine", [math.tanh(1.5 * sum(math.sin(6.2832 * 40 * k * i / SR + k) / k for k in (1, 2, 3, 5))) for i in range(SR)])
 save("horn", [math.tanh(2 * (math.sin(6.2832 * 420 * i / SR) + math.sin(6.2832 * 525 * i / SR))) * min(1, i / 300, (9000 - i) / 600) for i in range(9000)])
 save("step", [x * math.exp(-i / SR * 45) for i, x in enumerate(noise(.13, .25))])
 save("door", [x * math.exp(-i / SR * 14) for i, x in enumerate(noise(.35, .08))])

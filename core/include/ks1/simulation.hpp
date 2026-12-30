@@ -79,6 +79,18 @@ private:
     json cmd_travel(const json& c);
     void bill_rent();
 
+    // vehicles.cpp
+    json* vehicle(int id);
+    json cmd_vehicle(const json& c);
+    void vehicles_hour();
+
+    // business.cpp
+    json cmd_business(const json& c);
+    json business_candidates() const;
+    void business_hour();
+    void business_day();
+    void close_business(const std::string& why);
+
     // life.cpp
     json cmd_sleep(const json& c);
     json cmd_study(const json& c);
