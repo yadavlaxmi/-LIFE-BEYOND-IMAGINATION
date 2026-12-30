@@ -1,0 +1,1483 @@
+{
+ "places": [
+  {
+   "id": "home",
+   "name": "Your rented room",
+   "open": 0,
+   "close": 24,
+   "sells": []
+  },
+  {
+   "id": "cafe",
+   "name": "Chai Adda",
+   "open": 7,
+   "close": 23,
+   "sells": [
+    "chai",
+    "coffee",
+    "samosa",
+    "thali",
+    "water"
+   ],
+   "fictional": true
+  },
+  {
+   "id": "shop",
+   "name": "Gumti General Store",
+   "open": 9,
+   "close": 21,
+   "sells": [
+    "water",
+    "fruit",
+    "biscuits",
+    "kurta",
+    "shirt"
+   ],
+   "fictional": true
+  },
+  {
+   "id": "office",
+   "name": "Swaroop Nagar Business Centre",
+   "open": 8,
+   "close": 20,
+   "sells": [],
+   "closed_sunday": true,
+   "fictional": true
+  },
+  {
+   "id": "bank",
+   "name": "Ganga Sahakari Bank",
+   "open": 10,
+   "close": 17,
+   "sells": [],
+   "closed_sunday": true,
+   "fictional": true
+  },
+  {
+   "id": "library",
+   "name": "Moti Jheel Reading Room",
+   "open": 8,
+   "close": 21,
+   "sells": [],
+   "fictional": true
+  },
+  {
+   "id": "school",
+   "name": "Arya Vidya Coaching",
+   "open": 7,
+   "close": 20,
+   "sells": [],
+   "closed_sunday": true,
+   "fictional": true
+  },
+  {
+   "id": "hospital",
+   "name": "LLR Hospital",
+   "open": 0,
+   "close": 24,
+   "sells": []
+  },
+  {
+   "id": "park",
+   "name": "Moti Jheel park",
+   "open": 5,
+   "close": 22,
+   "sells": []
+  },
+  {
+   "id": "temple",
+   "name": "JK Temple",
+   "open": 5,
+   "close": 22,
+   "sells": []
+  },
+  {
+   "id": "metro",
+   "name": "Moti Jheel metro station",
+   "open": 6,
+   "close": 22,
+   "sells": []
+  }
+ ],
+ "items": [
+  {
+   "id": "chai",
+   "name": "Kulhad chai",
+   "price": 15,
+   "effects": {
+    "thirst": 12,
+    "energy": 6,
+    "happiness": 4
+   },
+   "minutes": 10
+  },
+  {
+   "id": "coffee",
+   "name": "Filter coffee",
+   "price": 60,
+   "effects": {
+    "thirst": 10,
+    "energy": 14,
+    "happiness": 3
+   },
+   "minutes": 12
+  },
+  {
+   "id": "samosa",
+   "name": "Samosa plate",
+   "price": 30,
+   "effects": {
+    "hunger": 20,
+    "happiness": 4,
+    "health": -1
+   },
+   "minutes": 10
+  },
+  {
+   "id": "thali",
+   "name": "Veg thali",
+   "price": 120,
+   "effects": {
+    "hunger": 60,
+    "thirst": 15,
+    "happiness": 5,
+    "health": 2
+   },
+   "minutes": 25
+  },
+  {
+   "id": "water",
+   "name": "Water bottle",
+   "price": 20,
+   "effects": {
+    "thirst": 45
+   },
+   "minutes": 2
+  },
+  {
+   "id": "fruit",
+   "name": "Seasonal fruit",
+   "price": 60,
+   "effects": {
+    "hunger": 22,
+    "thirst": 8,
+    "health": 4
+   },
+   "minutes": 6
+  },
+  {
+   "id": "biscuits",
+   "name": "Biscuit packet",
+   "price": 10,
+   "effects": {
+    "hunger": 10
+   },
+   "minutes": 4
+  },
+  {
+   "id": "kurta",
+   "name": "Cotton kurta",
+   "price": 650,
+   "effects": {
+    "happiness": 8
+   },
+   "minutes": 15,
+   "outfit": "kurta"
+  },
+  {
+   "id": "shirt",
+   "name": "Formal shirt",
+   "price": 800,
+   "effects": {
+    "happiness": 8
+   },
+   "minutes": 15,
+   "outfit": "shirt"
+  }
+ ],
+ "education": {
+  "class12": {
+   "name": "Class 12",
+   "rank": 0
+  },
+  "diploma": {
+   "name": "Diploma",
+   "rank": 1
+  },
+  "graduate": {
+   "name": "Bachelor's degree",
+   "rank": 2
+  },
+  "postgraduate": {
+   "name": "Master's degree",
+   "rank": 3
+  }
+ },
+ "skills": {
+  "programming": "Programming",
+  "data": "Data and maths",
+  "teaching": "Teaching",
+  "medicine": "Nursing care",
+  "business": "Business",
+  "cooking": "Cooking",
+  "writing": "Writing",
+  "communication": "Communication",
+  "fitness": "Fitness",
+  "design": "Design"
+ },
+ "careers": [
+  {
+   "id": "software",
+   "name": "software developer",
+   "company": "Ghat Software",
+   "place": "office",
+   "education": "graduate",
+   "salary": 38000,
+   "start": 10,
+   "hours": 8,
+   "skills": {
+    "programming": 35,
+    "communication": 15
+   },
+   "levels": [
+    "Junior Developer",
+    "Developer",
+    "Senior Developer",
+    "Tech Lead"
+   ],
+   "topics": [
+    "software",
+    "coding",
+    "developer",
+    "programming",
+    "programmer",
+    "सॉफ्टवेयर",
+    "कोडिंग"
+   ],
+   "keywords": [
+    "code",
+    "test",
+    "bug",
+    "debug",
+    "api",
+    "database",
+    "project",
+    "git",
+    "users",
+    "python",
+    "java",
+    "javascript",
+    "logs"
+   ],
+   "questions": [
+    "A page works on your machine but fails for customers. What do you do first?",
+    "Tell me about a project you built and one mistake you made in it."
+   ]
+  },
+  {
+   "id": "data",
+   "name": "data analyst",
+   "company": "Doab Analytics",
+   "place": "office",
+   "education": "graduate",
+   "salary": 34000,
+   "start": 10,
+   "hours": 8,
+   "skills": {
+    "data": 35,
+    "communication": 15
+   },
+   "levels": [
+    "Data Analyst",
+    "Senior Analyst",
+    "Data Scientist"
+   ],
+   "topics": [
+    "data",
+    "analyst",
+    "ai engineer",
+    "machine learning",
+    "डेटा"
+   ],
+   "keywords": [
+    "data",
+    "clean",
+    "average",
+    "chart",
+    "sql",
+    "excel",
+    "python",
+    "missing",
+    "compare",
+    "outlier",
+    "question",
+    "model"
+   ],
+   "questions": [
+    "Sales fell 20% last month. How would you find out why?",
+    "How do you handle missing or wrong data?"
+   ]
+  },
+  {
+   "id": "teacher",
+   "name": "teacher",
+   "company": "Arya Vidya Coaching",
+   "place": "school",
+   "education": "graduate",
+   "salary": 24000,
+   "start": 9,
+   "hours": 7,
+   "skills": {
+    "teaching": 30,
+    "communication": 25
+   },
+   "levels": [
+    "Assistant Teacher",
+    "Teacher",
+    "Head of Department"
+   ],
+   "topics": [
+    "teacher",
+    "teaching",
+    "tutor",
+    "professor",
+    "शिक्षक",
+    "टीचर",
+    "पढ़ाना"
+   ],
+   "keywords": [
+    "students",
+    "class",
+    "example",
+    "explain",
+    "patience",
+    "practice",
+    "lesson",
+    "homework",
+    "parents",
+    "doubt"
+   ],
+   "questions": [
+    "A student has stopped answering in class. What do you do?",
+    "Explain fractions to me as if I were ten."
+   ]
+  },
+  {
+   "id": "nurse",
+   "name": "nurse",
+   "company": "LLR Hospital",
+   "place": "hospital",
+   "education": "diploma",
+   "salary": 26000,
+   "start": 8,
+   "hours": 9,
+   "skills": {
+    "medicine": 35,
+    "communication": 15
+   },
+   "levels": [
+    "Staff Nurse",
+    "Senior Nurse",
+    "Ward In-charge"
+   ],
+   "topics": [
+    "nurse",
+    "nursing",
+    "hospital job",
+    "नर्स"
+   ],
+   "keywords": [
+    "patient",
+    "calm",
+    "doctor",
+    "record",
+    "clean",
+    "check",
+    "family",
+    "safety",
+    "shift",
+    "listen"
+   ],
+   "questions": [
+    "A patient's family is shouting at you. What do you do?",
+    "Two patients call you at the same time. How do you choose?"
+   ]
+  },
+  {
+   "id": "barista",
+   "name": "cafe worker",
+   "company": "Chai Adda",
+   "place": "cafe",
+   "education": "class12",
+   "salary": 14000,
+   "start": 8,
+   "hours": 8,
+   "skills": {
+    "cooking": 12,
+    "communication": 10
+   },
+   "levels": [
+    "Cafe Helper",
+    "Cook",
+    "Shift Manager"
+   ],
+   "topics": [
+    "cafe job",
+    "chef",
+    "cook",
+    "cooking",
+    "waiter",
+    "शेफ",
+    "कुक"
+   ],
+   "keywords": [
+    "clean",
+    "customer",
+    "order",
+    "fresh",
+    "fast",
+    "smile",
+    "team",
+    "rush",
+    "kitchen",
+    "taste"
+   ],
+   "questions": [
+    "It's 6 pm, ten people are waiting and the milk is finished. What now?",
+    "A customer says the chai is bad. What do you say?"
+   ]
+  },
+  {
+   "id": "retail",
+   "name": "shop assistant",
+   "company": "Gumti General Store",
+   "place": "shop",
+   "education": "class12",
+   "salary": 13000,
+   "start": 10,
+   "hours": 9,
+   "skills": {
+    "business": 10,
+    "communication": 12
+   },
+   "levels": [
+    "Shop Assistant",
+    "Floor Supervisor",
+    "Store Manager"
+   ],
+   "topics": [
+    "shop job",
+    "shopkeeper",
+    "retail",
+    "sales",
+    "दुकान"
+   ],
+   "keywords": [
+    "customer",
+    "stock",
+    "price",
+    "bill",
+    "help",
+    "count",
+    "honest",
+    "display",
+    "discount"
+   ],
+   "questions": [
+    "A customer wants something you don't have. What do you do?",
+    "The cash is Rs 200 short at closing. What do you do?"
+   ]
+  },
+  {
+   "id": "bank",
+   "name": "bank clerk",
+   "company": "Ganga Sahakari Bank",
+   "place": "bank",
+   "education": "graduate",
+   "salary": 30000,
+   "start": 10,
+   "hours": 7,
+   "skills": {
+    "business": 28,
+    "data": 15,
+    "communication": 18
+   },
+   "levels": [
+    "Clerk",
+    "Officer",
+    "Branch Manager"
+   ],
+   "topics": [
+    "bank job",
+    "banking",
+    "clerk",
+    "accountant",
+    "बैंक"
+   ],
+   "keywords": [
+    "customer",
+    "form",
+    "check",
+    "verify",
+    "rules",
+    "careful",
+    "account",
+    "fraud",
+    "record",
+    "polite"
+   ],
+   "questions": [
+    "Someone asks you for another person's account balance. What do you do?",
+    "How do you avoid mistakes when it's crowded?"
+   ]
+  },
+  {
+   "id": "journalist",
+   "name": "journalist",
+   "company": "Kanpur Samvaad",
+   "place": "office",
+   "education": "graduate",
+   "salary": 25000,
+   "start": 10,
+   "hours": 8,
+   "skills": {
+    "writing": 32,
+    "communication": 25
+   },
+   "levels": [
+    "Reporter",
+    "Senior Reporter",
+    "Editor"
+   ],
+   "topics": [
+    "journalist",
+    "reporter",
+    "news",
+    "journalism",
+    "पत्रकार"
+   ],
+   "keywords": [
+    "source",
+    "facts",
+    "verify",
+    "interview",
+    "story",
+    "people",
+    "deadline",
+    "truth",
+    "write",
+    "public"
+   ],
+   "questions": [
+    "You hear a rumour about a school closing. How do you report it?",
+    "What story about this neighbourhood should be told?"
+   ]
+  },
+  {
+   "id": "designer",
+   "name": "designer",
+   "company": "Doab Studio",
+   "place": "office",
+   "education": "diploma",
+   "salary": 27000,
+   "start": 10,
+   "hours": 8,
+   "skills": {
+    "design": 32,
+    "communication": 15
+   },
+   "levels": [
+    "Junior Designer",
+    "Designer",
+    "Art Director"
+   ],
+   "topics": [
+    "designer",
+    "graphic",
+    "design",
+    "डिज़ाइनर"
+   ],
+   "keywords": [
+    "user",
+    "colour",
+    "color",
+    "layout",
+    "sketch",
+    "feedback",
+    "font",
+    "brand",
+    "simple",
+    "client"
+   ],
+   "questions": [
+    "A client says 'make it pop'. What do you ask?",
+    "How do you know when a design is finished?"
+   ]
+  },
+  {
+   "id": "coach",
+   "name": "fitness coach",
+   "company": "Moti Jheel Fitness Club",
+   "place": "park",
+   "education": "class12",
+   "salary": 18000,
+   "start": 6,
+   "hours": 6,
+   "skills": {
+    "fitness": 35,
+    "communication": 15
+   },
+   "levels": [
+    "Trainer",
+    "Senior Coach",
+    "Head Coach"
+   ],
+   "topics": [
+    "coach",
+    "gym",
+    "trainer",
+    "fitness",
+    "sports job",
+    "कोच",
+    "जिम"
+   ],
+   "keywords": [
+    "warm",
+    "safe",
+    "injury",
+    "goal",
+    "slow",
+    "form",
+    "rest",
+    "plan",
+    "diet",
+    "motivate"
+   ],
+   "questions": [
+    "A beginner wants to lose 10 kg in two weeks. What do you say?",
+    "Someone feels knee pain while running. What do you do?"
+   ]
+  }
+ ],
+ "interview": {
+  "opening": "Tell me about yourself. Why this job?",
+  "good_words": [
+   "because",
+   "learn",
+   "team",
+   "improve",
+   "responsible",
+   "example",
+   "first",
+   "then",
+   "ask",
+   "experience",
+   "kyunki",
+   "seekhna",
+   "क्योंकि",
+   "सीखना"
+  ],
+  "recruiters": [
+   {
+    "name": "Meenakshi Rao",
+    "style": "friendly",
+    "strict": -0.03,
+    "hello": "Hello, come in, please sit. Did you find the place easily? Let's just talk.",
+    "late": "You're a little late, but never mind.",
+    "good": "That's a lovely answer.",
+    "ok": "Okay, I see. Let's go on.",
+    "weak": "Take your time. Say a little more next time."
+   },
+   {
+    "name": "Devendra Bajpai",
+    "style": "strict",
+    "strict": 0.05,
+    "hello": "Sit. I have fifteen minutes. Be precise.",
+    "late": "And you are late. I have noted it.",
+    "good": "Good. That is a proper answer.",
+    "ok": "Hm. Acceptable.",
+    "weak": "That does not answer my question."
+   },
+   {
+    "name": "Farah Siddiqui",
+    "style": "practical",
+    "strict": 0.0,
+    "hello": "Hi! I care about how you think, not perfect English. Hindi is fine too.",
+    "late": "Traffic at Gumti, right? Start earlier next time.",
+    "good": "Nice, I can picture you doing this.",
+    "ok": "Fair enough.",
+    "weak": "I was hoping for a real example."
+   }
+  ]
+ },
+ "backgrounds": [
+  {
+   "id": "student",
+   "name": "Fresh graduate",
+   "desc": "Some skills, very little money.",
+   "cash": 1500,
+   "bank": 6000,
+   "skills": {
+    "programming": 20,
+    "data": 18,
+    "communication": 14
+   }
+  },
+  {
+   "id": "worker",
+   "name": "Working family",
+   "desc": "You know people and kitchens. Little saved.",
+   "cash": 2500,
+   "bank": 4000,
+   "skills": {
+    "cooking": 18,
+    "business": 14,
+    "communication": 20,
+    "fitness": 15
+   }
+  },
+  {
+   "id": "creative",
+   "name": "Small-town creative",
+   "desc": "You write and design. Money is tight.",
+   "cash": 1200,
+   "bank": 5000,
+   "skills": {
+    "writing": 24,
+    "design": 24,
+    "communication": 14
+   }
+  },
+  {
+   "id": "comfortable",
+   "name": "Comfortable family",
+   "desc": "More savings, less experience.",
+   "cash": 6000,
+   "bank": 30000,
+   "skills": {
+    "communication": 16,
+    "business": 12
+   }
+  }
+ ],
+ "population": {
+  "count": 360,
+  "zones": 30,
+  "named": [
+   {
+    "name": "Rahul Verma",
+    "g": "m",
+    "job_id": "engineer"
+   },
+   {
+    "name": "Priya Sharma",
+    "g": "f",
+    "job_id": "teacher"
+   },
+   {
+    "name": "Aman Singh",
+    "g": "m",
+    "job_id": "coach"
+   },
+   {
+    "name": "Neha Gupta",
+    "g": "f",
+    "job_id": "analyst"
+   },
+   {
+    "name": "Arjun Mishra",
+    "g": "m",
+    "job_id": "student"
+   },
+   {
+    "name": "Riya Srivastava",
+    "g": "f",
+    "job_id": "journalist"
+   },
+   {
+    "name": "Ankit Yadav",
+    "g": "m",
+    "job_id": "waiter"
+   },
+   {
+    "name": "Pooja Tiwari",
+    "g": "f",
+    "job_id": "nurse"
+   },
+   {
+    "name": "Aditya Pandey",
+    "g": "m",
+    "job_id": "clerk"
+   },
+   {
+    "name": "Sneha Singh",
+    "g": "f",
+    "job_id": "designer"
+   }
+  ],
+  "jobs": [
+   {
+    "id": "student",
+    "name": "college student",
+    "place": "school",
+    "start": 9,
+    "hours": 6,
+    "age": [
+     18,
+     24
+    ],
+    "field": ""
+   },
+   {
+    "id": "teacher",
+    "name": "teacher",
+    "place": "school",
+    "start": 8,
+    "hours": 7,
+    "age": [
+     26,
+     58
+    ],
+    "field": "teacher"
+   },
+   {
+    "id": "shopkeeper",
+    "name": "shopkeeper",
+    "place": "shop",
+    "start": 9,
+    "hours": 11,
+    "age": [
+     28,
+     62
+    ],
+    "field": "retail"
+   },
+   {
+    "id": "doctor",
+    "name": "doctor",
+    "place": "hospital",
+    "start": 9,
+    "hours": 8,
+    "age": [
+     30,
+     60
+    ],
+    "field": ""
+   },
+   {
+    "id": "nurse",
+    "name": "nurse",
+    "place": "hospital",
+    "start": 8,
+    "hours": 9,
+    "age": [
+     23,
+     50
+    ],
+    "field": "nurse"
+   },
+   {
+    "id": "engineer",
+    "name": "software engineer",
+    "place": "office",
+    "start": 10,
+    "hours": 8,
+    "age": [
+     23,
+     42
+    ],
+    "field": "software"
+   },
+   {
+    "id": "analyst",
+    "name": "data analyst",
+    "place": "office",
+    "start": 10,
+    "hours": 8,
+    "age": [
+     23,
+     40
+    ],
+    "field": "data"
+   },
+   {
+    "id": "clerk",
+    "name": "bank clerk",
+    "place": "bank",
+    "start": 10,
+    "hours": 7,
+    "age": [
+     25,
+     58
+    ],
+    "field": "bank"
+   },
+   {
+    "id": "journalist",
+    "name": "journalist",
+    "place": "office",
+    "start": 10,
+    "hours": 8,
+    "age": [
+     24,
+     50
+    ],
+    "field": "journalist"
+   },
+   {
+    "id": "designer",
+    "name": "designer",
+    "place": "office",
+    "start": 11,
+    "hours": 8,
+    "age": [
+     22,
+     40
+    ],
+    "field": "designer"
+   },
+   {
+    "id": "coach",
+    "name": "fitness coach",
+    "place": "park",
+    "start": 6,
+    "hours": 6,
+    "age": [
+     22,
+     45
+    ],
+    "field": "coach"
+   },
+   {
+    "id": "cook",
+    "name": "cook",
+    "place": "cafe",
+    "start": 8,
+    "hours": 9,
+    "age": [
+     20,
+     55
+    ],
+    "field": "barista"
+   },
+   {
+    "id": "waiter",
+    "name": "cafe staff",
+    "place": "cafe",
+    "start": 12,
+    "hours": 9,
+    "age": [
+     19,
+     35
+    ],
+    "field": "barista"
+   },
+   {
+    "id": "priest",
+    "name": "temple caretaker",
+    "place": "temple",
+    "start": 6,
+    "hours": 10,
+    "age": [
+     35,
+     70
+    ],
+    "field": ""
+   },
+   {
+    "id": "retired",
+    "name": "retired railway employee",
+    "place": "park",
+    "start": 7,
+    "hours": 2,
+    "age": [
+     60,
+     75
+    ],
+    "field": ""
+   },
+   {
+    "id": "seeker",
+    "name": "job seeker",
+    "place": "library",
+    "start": 10,
+    "hours": 6,
+    "age": [
+     20,
+     30
+    ],
+    "field": ""
+   },
+   {
+    "id": "musician",
+    "name": "tabla player",
+    "place": "temple",
+    "start": 16,
+    "hours": 4,
+    "age": [
+     20,
+     60
+    ],
+    "field": ""
+   },
+   {
+    "id": "metro",
+    "name": "metro station staff",
+    "place": "metro",
+    "start": 7,
+    "hours": 9,
+    "age": [
+     22,
+     45
+    ],
+    "field": ""
+   }
+  ],
+  "styles": [
+   "cheerful",
+   "reserved",
+   "witty",
+   "blunt"
+  ],
+  "first_m": [
+   "Rohan",
+   "Vikas",
+   "Sandeep",
+   "Imran",
+   "Karan",
+   "Deepak",
+   "Manish",
+   "Suresh",
+   "Faizan",
+   "Harpreet",
+   "Nitin",
+   "Gaurav",
+   "Ramesh",
+   "Shivam",
+   "Yusuf",
+   "Mohit",
+   "Alok",
+   "Prakash",
+   "Tarun",
+   "Vivek"
+  ],
+  "first_f": [
+   "Kavita",
+   "Shreya",
+   "Ayesha",
+   "Nandini",
+   "Simran",
+   "Anjali",
+   "Sunita",
+   "Rekha",
+   "Zoya",
+   "Divya",
+   "Meera",
+   "Swati",
+   "Farheen",
+   "Komal",
+   "Lakshmi",
+   "Tanvi",
+   "Usha",
+   "Ishita",
+   "Garima",
+   "Bhavna"
+  ],
+  "last": [
+   "Verma",
+   "Sharma",
+   "Singh",
+   "Gupta",
+   "Mishra",
+   "Srivastava",
+   "Yadav",
+   "Tiwari",
+   "Pandey",
+   "Khan",
+   "Ansari",
+   "Shukla",
+   "Dixit",
+   "Kushwaha",
+   "Katiyar",
+   "Awasthi",
+   "Saxena",
+   "Trivedi",
+   "Kaur",
+   "Nigam"
+  ],
+  "goals": [
+   "to open a small business",
+   "to buy a house for my parents",
+   "to travel to the mountains",
+   "to learn a new skill this year",
+   "to see my family settled",
+   "to write a book about Kanpur",
+   "to run a half marathon"
+  ],
+  "evening": [
+   "cafe",
+   "park",
+   "temple",
+   "shop",
+   "cafe",
+   "park"
+  ]
+ },
+ "interests": [
+  "cricket",
+  "music",
+  "films",
+  "food",
+  "books",
+  "technology",
+  "fitness",
+  "travel",
+  "photography",
+  "history"
+ ],
+ "replies": {
+  "greeting": {
+   "en": [
+    "Hello! How's your day going?",
+    "Hi! Nice to see a new face around here."
+   ],
+   "hinglish": [
+    "Namaste ji! Kaise hain aap?",
+    "Hello! Aaj idhar kaise?"
+   ],
+   "hi": [
+    "नमस्ते! आप कैसे हैं?",
+    "नमस्ते जी, आज इधर कैसे?"
+   ]
+  },
+  "how": {
+   "en": [
+    "I'm good, thanks. Busy as a {job}, you know. And you?",
+    "Doing well! What are you up to today?"
+   ],
+   "hinglish": [
+    "Main badhiya hoon! {place} mein hoon abhi. Aap batao?",
+    "Sab theek hai. Aap kya kar rahe ho aajkal?"
+   ],
+   "hi": [
+    "मैं ठीक हूँ, धन्यवाद। आप बताइए?",
+    "सब बढ़िया! आज का क्या प्लान है?"
+   ]
+  },
+  "name": {
+   "en": [
+    "I'm {name}. I'm a {job}."
+   ],
+   "hinglish": [
+    "Mera naam {name} hai. Main {job} hoon."
+   ],
+   "hi": [
+    "मेरा नाम {name} है।"
+   ]
+  },
+  "occupation": {
+   "en": [
+    "I'm a {job}. It keeps me busy, but I like it.",
+    "I work as a {job}. My real dream is {goal}."
+   ],
+   "hinglish": [
+    "Main {job} hoon. Kaam zyada hai, par maza aata hai."
+   ],
+   "hi": [
+    "मैं {job} हूँ। काम ज़्यादा है, पर अच्छा लगता है।"
+   ]
+  },
+  "job": {
+   "en": [
+    "What kind of work are you looking for?",
+    "Jobs are out there. Which field do you like?"
+   ],
+   "hinglish": [
+    "Kis tarah ka kaam dhoondh rahe ho?",
+    "Naukri mil jayegi. Kis field mein interest hai?"
+   ],
+   "hi": [
+    "आप किस तरह का काम ढूँढ रहे हैं?"
+   ]
+  },
+  "topic": {
+   "en": [
+    "{topic}? Good choice. Check the Jobs app, and study at the reading room before you apply.",
+    "To be a {topic} you need to practise first. Once people trust you, ask them for a referral."
+   ],
+   "hinglish": [
+    "{topic}? Badhiya! Pehle reading room mein padhai karo, phir Jobs app se apply karo.",
+    "Accha field hai. Pehle skill badhao, phir kisi se referral maango."
+   ],
+   "hi": [
+    "{topic}? बहुत बढ़िया! पहले रीडिंग रूम में पढ़ाई कीजिए, फिर Jobs ऐप से आवेदन कीजिए।"
+   ]
+  },
+  "help_yes": {
+   "en": [
+    "Of course. I've put in a word. Check your notifications.",
+    "Done. Don't let me down!"
+   ],
+   "hinglish": [
+    "Haan bilkul, maine baat kar di hai. Phone dekho.",
+    "Ho gaya! Ab mehnat aapki."
+   ],
+   "hi": [
+    "हाँ बिल्कुल, मैंने बात कर दी है। अपना फ़ोन देखिए।"
+   ]
+  },
+  "help_no": {
+   "en": [
+    "I'd like to help, but I hardly know you yet. Let's talk more first."
+   ],
+   "hinglish": [
+    "Madad karna chaht{a} hoon, par abhi hum ek dusre ko zyada jaante nahi."
+   ],
+   "hi": [
+    "मदद करना चाहत{aa} हूँ, पर अभी हम एक-दूसरे को ज़्यादा जानते नहीं।"
+   ]
+  },
+  "help_unknown": {
+   "en": [
+    "Sure, what do you need? Tell me which kind of work you want."
+   ],
+   "hinglish": [
+    "Haan bolo, kis cheez mein madad chahiye? Kaunsa kaam dhoondh rahe ho?"
+   ],
+   "hi": [
+    "हाँ बताइए, किस काम में मदद चाहिए?"
+   ]
+  },
+  "contact_yes": {
+   "en": [
+    "Sure, take my number. Message me any time."
+   ],
+   "hinglish": [
+    "Haan, number le lo. Kabhi bhi message karna."
+   ],
+   "hi": [
+    "हाँ, नंबर ले लीजिए। कभी भी संदेश भेजिए।"
+   ]
+  },
+  "contact_no": {
+   "en": [
+    "Hmm, not yet. Let's get to know each other first, or check your contacts."
+   ],
+   "hinglish": [
+    "Abhi nahi, pehle thodi jaan pehchaan ho jaye. Contacts bhi dekh lo."
+   ],
+   "hi": [
+    "अभी नहीं, पहले थोड़ी जान-पहचान हो जाए।"
+   ]
+  },
+  "invite_yes": {
+   "en": [
+    "I'd love to! See you then. Don't be late."
+   ],
+   "hinglish": [
+    "Haan chalo! Time pe aana."
+   ],
+   "hi": [
+    "हाँ, चलते हैं! समय पर आइएगा।"
+   ]
+  },
+  "invite_no": {
+   "en": [
+    "Maybe another time. Let's chat a bit more first."
+   ],
+   "hinglish": [
+    "Abhi nahi, phir kabhi. Pehle thodi baat toh kar lein."
+   ],
+   "hi": [
+    "अभी नहीं, फिर कभी।"
+   ]
+  },
+  "interests": {
+   "en": [
+    "I'm into {interest}. What about you?"
+   ],
+   "hinglish": [
+    "Mujhe {interest} pasand hai. Aapko?"
+   ],
+   "hi": [
+    "मुझे {interest} पसंद है। आपको?"
+   ]
+  },
+  "goal": {
+   "en": [
+    "Honestly? My dream is {goal}."
+   ],
+   "hinglish": [
+    "Sach bataun? Mera sapna hai {goal}."
+   ],
+   "hi": [
+    "सच कहूँ? मेरा सपना है: {goal}।"
+   ]
+  },
+  "city": {
+   "en": [
+    "Kanpur is loud and warm. Go to Moti Jheel in the evening, and see JK Temple lit up at night.",
+    "The metro stops at Moti Jheel. An auto will take you anywhere here."
+   ],
+   "hinglish": [
+    "Kanpur ki baat hi alag hai! Shaam ko Moti Jheel jao, aur raat mein JK Temple dekho."
+   ],
+   "hi": [
+    "कानपुर की बात ही अलग है! शाम को मोती झील जाइए और रात में जेके मंदिर देखिए।"
+   ]
+  },
+  "remember": {
+   "en": [
+    "Of course I remember, {player}. You told me: {memory}."
+   ],
+   "hinglish": [
+    "Haan {player}, yaad hai. Aapne bataya tha: {memory}."
+   ],
+   "hi": [
+    "हाँ {player}, याद है।"
+   ]
+  },
+  "remember_empty": {
+   "en": [
+    "Your face, yes. But you haven't told me much about yourself."
+   ],
+   "hinglish": [
+    "Chehra yaad hai, par aapne apne baare mein zyada bataya nahi."
+   ],
+   "hi": [
+    "चेहरा याद है, पर आपने अपने बारे में ज़्यादा बताया नहीं।"
+   ]
+  },
+  "praise": {
+   "en": [
+    "That's kind of you. Thank you!"
+   ],
+   "hinglish": [
+    "Arre, shukriya! Accha laga sunke."
+   ],
+   "hi": [
+    "अरे, शुक्रिया! सुनकर अच्छा लगा।"
+   ]
+  },
+  "thanks": {
+   "en": [
+    "You're welcome."
+   ],
+   "hinglish": [
+    "Arre, isme thanks kaisa."
+   ],
+   "hi": [
+    "कोई बात नहीं।"
+   ]
+  },
+  "sorry": {
+   "en": [
+    "It's okay. Thank you for saying it."
+   ],
+   "hinglish": [
+    "Koi baat nahi. Bola, yahi badi baat hai."
+   ],
+   "hi": [
+    "कोई बात नहीं।"
+   ]
+  },
+  "insult": {
+   "en": [
+    "Watch how you talk to me.",
+    "That's rude. I don't need this."
+   ],
+   "hinglish": [
+    "Tameez se baat karo.",
+    "Aise baat mat karo mujhse."
+   ],
+   "hi": [
+    "तमीज़ से बात कीजिए।"
+   ]
+  },
+  "bye": {
+   "en": [
+    "See you around, {player}."
+   ],
+   "hinglish": [
+    "Chalo, phir milte hain!"
+   ],
+   "hi": [
+    "चलिए, फिर मिलते हैं!"
+   ]
+  },
+  "default": {
+   "en": [
+    "I'm not sure I follow. Tell me more?",
+    "Hmm, interesting. Why do you say that?"
+   ],
+   "hinglish": [
+    "Accha? Thoda aur batao.",
+    "Samjha nahi, phir se bolo?"
+   ],
+   "hi": [
+    "अच्छा? थोड़ा और बताइए।"
+   ]
+  }
+ },
+ "flavour": {
+  "cheerful": {
+   "en": [
+    "Haha!",
+    "Oh wow!"
+   ],
+   "hinglish": [
+    "Arre waah!",
+    "Haha!"
+   ],
+   "hi": [
+    "अरे वाह!"
+   ]
+  },
+  "reserved": {
+   "en": [
+    "Hmm.",
+    "Well..."
+   ],
+   "hinglish": [
+    "Ji.",
+    "Hmm."
+   ],
+   "hi": [
+    "जी।"
+   ]
+  },
+  "witty": {
+   "en": [
+    "Ah, the big question.",
+    "Breaking news:"
+   ],
+   "hinglish": [
+    "Dekho bhai,",
+    "Kanpuria style mein bolun toh,"
+   ],
+   "hi": [
+    "देखिए जनाब,"
+   ]
+  },
+  "blunt": {
+   "en": [
+    "Look,",
+    "Straight answer:"
+   ],
+   "hinglish": [
+    "Seedhi baat:",
+    "Suno,"
+   ],
+   "hi": [
+    "सीधी बात:"
+   ]
+  }
+ },
+ "messages": [
+  "Kya chal raha hai? Long time!",
+  "Moti Jheel is so nice this evening. You should come out.",
+  "How was your day?",
+  "Aaj chai bahut acchi bani thi. Thought of you.",
+  "All good with you? Tell me if you need anything."
+ ]
+}

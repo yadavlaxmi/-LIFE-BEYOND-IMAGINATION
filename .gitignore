@@ -1,0 +1,11 @@
+tools/godot/
+tools/godot-cpp/
+tools/pylib/
+core/build/
+bridge/build/
+game/.godot/
+game/bin/
+service/node_modules/
+data/osm/raw.json
+*.log
+.env

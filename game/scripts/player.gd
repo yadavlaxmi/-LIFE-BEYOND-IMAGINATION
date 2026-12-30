@@ -1,0 +1,51 @@
+class_name Player
+extends CharacterBody3D
+## Third- and first-person controller.
+var human := Human.new()
+var pivot := Node3D.new()
+var arm := SpringArm3D.new()
+var cam := Camera3D.new()
+var active := false
+var first_person := false
+var yaw := 0.0
+var pitch := -0.2
+var _stam := 0.0
+func _ready() -> void:
+	var cs := CollisionShape3D.new(); var c := CapsuleShape3D.new()
+	c.radius = 0.3; c.height = 1.75; cs.shape = c; cs.position.y = 0.89; add_child(cs)
+	floor_snap_length = 0.4
+	human.steps_sound = true
+	add_child(human)
+	pivot.position.y = 1.55; add_child(pivot)
+	arm.spring_length = 3.4; arm.margin = 0.15; arm.position.x = 0.35
+	var s := SphereShape3D.new(); s.radius = 0.18; arm.shape = s
+	arm.add_excluded_object(get_rid()); pivot.add_child(arm); arm.add_child(cam)
+	cam.fov = 68; cam.near = 0.08; cam.far = 2500
+func _unhandled_input(e: InputEvent) -> void:
+	if not active: return
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= e.relative.x * 0.01 * Settings.sensitivity; pitch = clampf(pitch - e.relative.y * 0.01 * Settings.sensitivity, -1.3, 1.1)
+	elif e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: arm.spring_length = maxf(1.6, arm.spring_length - 0.4)
+		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: arm.spring_length = minf(8.0, arm.spring_length + 0.4)
+	elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_V: set_first(not first_person)
+func set_first(v: bool) -> void:
+	first_person = v; human.visible = not v
+	arm.position.x = 0.0 if v else 0.35
+func _physics_process(dt: float) -> void:
+	pivot.rotation = Vector3(pitch, yaw - rotation.y, 0)
+	if first_person: cam.position = Vector3(0, 0.08, -arm.get_hit_length())
+	var dir := Vector2.ZERO
+	if active:
+		dir.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
+		dir.y = float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
+	var run := active and Input.is_physical_key_pressed(KEY_SHIFT)
+	var w := Vector3(dir.x, 0, dir.y).normalized().rotated(Vector3.UP, yaw) * (5.6 if run else 2.0)
+	var h := Vector3(velocity.x, 0, velocity.z).lerp(w, 1 - exp(-dt * 10))
+	velocity = Vector3(h.x, velocity.y - 18 * dt, h.z)
+	if is_on_floor():
+		velocity.y = -0.5
+		if active and Input.is_physical_key_pressed(KEY_SPACE): velocity.y = 5.2
+	move_and_slide()
+	human.speed = Vector2(velocity.x, velocity.z).length()
+	if w.length() > 0.1: human.rotation.y = lerp_angle(human.rotation.y, atan2(-w.x, -w.z), 1 - exp(-dt * 11))
