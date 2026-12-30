@@ -10,9 +10,15 @@ constexpr int kEquipment = 12000, kUnitCost = 14, kMaxStock = 600, kWage = 450, 
 static void book(json& b, const char* key, int64_t amount) { b["today"][key] = b["today"][key].get<int64_t>() + amount; }
 static json fresh_day() { return {{"sales", 0}, {"stock", 0}, {"wages", 0}, {"rent", 0}, {"ads", 0}, {"served", 0}, {"lost", 0}}; }
 
+std::string Simulation::business_area() const {
+    for (auto& u : content_["units"]) if (u["id"] == s_["business"]["unit"]) return u.value("area", "swaroop");
+    return "swaroop";
+}
 json Simulation::business_candidates() const {
     json out = json::array();
+    std::string area = business_area();
     for (auto& n : s_["npcs"]) {
+        if (n.value("area", "swaroop") != area) continue;
         auto key = n["id"].dump();
         bool known = s_["relationships"].contains(key);
         double trust = known ? s_["relationships"][key]["trust"].get<double>() : 0;

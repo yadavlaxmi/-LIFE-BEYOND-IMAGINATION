@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$GODOT_PROJECT_NAME: Kanpur Life</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d131f; color: #ebede6; font: 16px system-ui, sans-serif; }
+canvas { display: block; outline: none; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center; background: #0d131f; }
+#load h1 { margin: 0; font-size: 64px; color: #f5a629; }
+#load p { margin: 0; max-width: 34em; }
+progress { width: 320px; margin: 0 auto; accent-color: #f5a629; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Your browser does not support the canvas tag.</canvas>
+<div id="load"><h1>KS-1</h1><p>Kanpur Life: Beyond Imagination</p><progress id="bar" max="1"></progress><p id="note" role="status">Loading Kanpur...</p></div>
+<script src="ks1_core.js"></script>
+<script src="ks1_glue.js"></script>
+<script src="$GODOT_URL"></script>
+<script>
+const config = $GODOT_CONFIG;
+const load = document.getElementById("load"), bar = document.getElementById("bar"), note = document.getElementById("note");
+const fail = (e) => { console.error(e); bar.remove(); note.textContent = "The game could not start. " + (e && e.message || e); };
+// ?autotest=life plays one of the automatic checks.
+const part = new URLSearchParams(location.search).get("autotest");
+if (part) config.args = ["--", "--autotest", "--part=" + part.replace(/[^a-z]/g, "")];
+const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (missing.length) fail("This browser lacks: " + missing.join(", "));
+else window.ks1Ready.then(() => new Engine(config).startGame({ onProgress: (now, all) => { if (all > 0) { bar.value = now / all; if (now >= all) note.textContent = "Building the city..."; } } }))
+  .then(() => load.remove(), fail);
+</script>
+</body>
+</html>

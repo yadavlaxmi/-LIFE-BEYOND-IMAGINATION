@@ -11,6 +11,7 @@ var yaw := 0.0
 var pitch := -0.2
 var ride: Vehicle = null
 var _idle := 9.0
+var shake := 0.0; var resting := false   # Resting: sitting on a bench.
 var zoom := 3.4                 # Camera distance in third person.
 var shape: CollisionShape3D
 func _ready() -> void:
@@ -49,14 +50,19 @@ func _physics_process(dt: float) -> void:
 		if _idle > 1.2 and absf(ride.speed) > 1.0: yaw = lerp_angle(yaw, ride.rotation.y, 1 - exp(-dt * 3)); pitch = lerpf(pitch, -.16, 1 - exp(-dt * 2))
 		pivot.position = (ride.eye().rotated(Vector3.UP, ride.rotation.y)) if first_person else Vector3(0, 1.5, 0); pivot.rotation = Vector3(pitch, yaw, 0)
 		return
-	pivot.position.y = 1.63 if first_person else 1.55
+	shake = move_toward(shake, 0, dt * 2.5); cam.h_offset = randf_range(-.05, .05) * shake; cam.v_offset = randf_range(-.05, .05) * shake
+	pivot.position.y = (1.63 if first_person else 1.55) - (.42 if resting else 0.0)
 	pivot.rotation = Vector3(pitch, yaw - rotation.y, 0)
 	var dir := Vector2.ZERO
 	if active:
 		dir.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
 		dir.y = float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
-	var run := active and Input.is_physical_key_pressed(KEY_SHIFT)
-	var w := Vector3(dir.x, 0, dir.y).normalized().rotated(Vector3.UP, yaw) * (5.6 if run else 2.0)
+	human.blocking = active and human.prop != "phone" and (Input.is_physical_key_pressed(KEY_C) or (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED))
+	if resting:
+		if dir == Vector2.ZERO: human.speed = 0; velocity = Vector3.ZERO; return
+		resting = false; human.sitting = false; shape.disabled = false; global_position += Vector3(dir.x, 0, dir.y).normalized().rotated(Vector3.UP, yaw) * .7; global_position.y = .15
+	var run := not human.blocking and active and Input.is_physical_key_pressed(KEY_SHIFT)
+	var w := Vector3(dir.x, 0, dir.y).normalized().rotated(Vector3.UP, yaw) * (5.6 if run else (1.1 if human.blocking else 2.0))
 	var h := Vector3(velocity.x, 0, velocity.z).lerp(w, 1 - exp(-dt * 10))
 	velocity = Vector3(h.x, velocity.y - 18 * dt, h.z)
 	if is_on_floor():
@@ -64,4 +70,4 @@ func _physics_process(dt: float) -> void:
 		if active and Input.is_physical_key_pressed(KEY_SPACE): velocity.y = 5.2
 	move_and_slide()
 	human.speed = Vector2(velocity.x, velocity.z).length()
-	if w.length() > 0.1: human.rotation.y = lerp_angle(human.rotation.y, atan2(-w.x, -w.z), 1 - exp(-dt * 11))
+	if w.length() > 0.1 and not human.acting(): human.rotation.y = lerp_angle(human.rotation.y, atan2(-w.x, -w.z), 1 - exp(-dt * 11))

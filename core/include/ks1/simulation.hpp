@@ -69,6 +69,8 @@ private:
 
     // population.cpp
     void generate_population();
+    void add_district_people();  // Everyone who lives outside the first district.
+    std::string local(const json& npc, const std::string& id) const;  // "cafe" -> the cafe in their district.
     json where_is(const json& npc) const;
 
     // economy.cpp
@@ -77,6 +79,7 @@ private:
     json cmd_bank(const json& c);
     json cmd_buy(const json& c);
     json cmd_travel(const json& c);
+    json cmd_metro(const json& c);
     void bill_rent();
 
     // vehicles.cpp
@@ -87,6 +90,7 @@ private:
     // business.cpp
     json cmd_business(const json& c);
     json business_candidates() const;
+    std::string business_area() const;
     void business_hour();
     void business_day();
     void close_business(const std::string& why);
@@ -106,6 +110,17 @@ private:
     json cmd_work(const json& c);
     json cmd_resign();
     double score_answer(const json& career, const std::string& topic, const std::string& text) const;
+
+    // street.cpp
+    void street_defaults();
+    void add_friends();
+    int stars() const;
+    void add_heat(double h);
+    void street_tick(double step, bool live);
+    void ring();
+    json cmd_call(const json& c);
+    json cmd_street(const json& c);
+    json steal(const json& c);
 
     // social.cpp
     json cmd_talk_start(const json& c);

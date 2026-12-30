@@ -15,10 +15,11 @@ var _npc_acc := 0.0
 func _ready() -> void:
 	var text := FileAccess.get_file_as_string("res://data/content.json")
 	content = JSON.parse_string(text)
-	if not ClassDB.class_exists("Ks1Sim"):
+	if OS.has_feature("web"): core = WebCore.new()
+	elif ClassDB.class_exists("Ks1Sim"): core = ClassDB.instantiate("Ks1Sim")
+	else:
 		push_error("libks1.so is missing. Run: make bridge")
 		return
-	core = ClassDB.instantiate("Ks1Sim")
 	var r: Dictionary = JSON.parse_string(core.setup(text, randi() % 100000 + 1))
 	if not r.ok: push_error(r.msg)
 	DirAccess.make_dir_recursive_absolute(SAVES)

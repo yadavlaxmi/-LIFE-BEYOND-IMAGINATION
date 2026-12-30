@@ -2,8 +2,8 @@ shader_type spatial;
 global uniform float wet;
 varying vec3 wp;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+uniform sampler2D noise : repeat_enable, filter_linear;   // Random dots; one smooth read replaces four computed ones.
+float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return textureLod(noise, (i + f + 0.5) / 256.0, 0.0).r; }
 float wave(vec2 p) { return n2(p * 0.7 + TIME * 0.35) + 0.5 * n2(p * 2.1 - TIME * 0.5) + wet * 0.5 * n2(p * 9.0 + TIME * 5.0); }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {

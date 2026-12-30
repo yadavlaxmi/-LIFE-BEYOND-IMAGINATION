@@ -36,4 +36,13 @@ save("door", [x * math.exp(-i / SR * 14) for i, x in enumerate(noise(.35, .08))]
 save("notify", tone([(880, 1), (1320, .5)], .16, 14) + tone([(1175, 1), (1760, .5)], .4, 9))
 save("click", tone([(1500, 1)], .05, 90)); save("coin", tone([(1900, 1), (2850, .6)], .3, 14))
 save("bell", tone([(520, 1), (1040, .6), (1390, .5), (2210, .3)], 2.6, 1.7, .002))
+# Street life. Added last, so the sounds above stay the same.
+def warble(sec, f): ph = 0; o = []; n = int(sec * SR); [o.append((ph := ph + 6.2832 * f(i / SR) / SR)) for i in range(n)]; return [math.sin(x) for x in o]
+b = [0] * int(1.6 * SR)
+for t0 in (0, .5): put(b, [x * math.sin(math.pi * i / (.38 * SR)) * (1 if (i / SR) % .05 < .03 else .35) for i, x in enumerate(tone([(1320, 1), (1660, .7), (2640, .2)], .38, 0))], t0)
+save("ring", b)
+save("punch", [math.tanh(3 * (x * 2 + .8 * math.sin(6.2832 * (95 - 180 * i / SR) * i / SR))) * math.exp(-i / SR * 24) for i, x in enumerate(noise(.24, .18))])
+save("whoosh", [x * math.sin(math.pi * i / (.22 * SR)) ** 2 for i, x in enumerate(noise(.22, .35))])
+save("siren", warble(2.4, lambda t: 760 + 330 * math.sin(6.2832 * t / 1.2)))
+save("fall", [x * math.exp(-i / SR * 11) for i, x in enumerate(noise(.5, .05))])
 print("audio:", len(os.listdir(OUT)), "files")

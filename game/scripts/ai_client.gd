@@ -11,6 +11,7 @@ var provider := ""
 var _next := 1
 var _retry := 0.0
 
+func _ready() -> void: set_process(not OS.has_feature("web"))   # The service refuses web pages, so the browser version uses built-in dialogue.
 func _process(dt: float) -> void:
 	ws.poll()
 	match ws.get_ready_state():

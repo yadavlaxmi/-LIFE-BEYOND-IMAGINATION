@@ -30,14 +30,14 @@ json Simulation::cmd_sleep(const json& c) {
 }
 json Simulation::cmd_study(const json& c) {
     std::string where = c.value("place", "");
-    if (where != "home" && where != "library") return fail("Study at home or in the library.");
-    if (where == "library" && !place_open(*place("library"))) return fail("The library is closed.");
+    if (where != "home" && where != "library" && where != "klib") return fail("Study at home or in the library.");
+    if (where != "home" && !place_open(*place(where))) return fail("The library is closed.");
     std::string sk = c.value("skill", "");
     auto& all = content_["skills"];
     if (!all.contains(sk)) return fail("Unknown subject.");
     if (needv("energy") < 15) return fail("You are too tired to study.");
     pass(120);
-    double gain = (where == "library" ? 4.0 : 2.5) * (1.0 - skill(sk) / 130.0) * (needv("hunger") < 25 ? 0.6 : 1.0);
+    double gain = (where != "home" ? 4.0 : 2.5) * (1.0 - skill(sk) / 130.0) * (needv("hunger") < 25 ? 0.6 : 1.0);
     add_skill(sk, gain);
     need("energy", -6);
     auto r = good("Two hours on " + all[sk].get<std::string>() + ".");
@@ -61,7 +61,7 @@ json Simulation::cmd_simple(const json& c) {
         return good("You drank water.");
     }
     if (a == "exercise") {
-        if (c.value("place", "") != "park") return fail("Exercise in the park.");
+        if (c.value("place", "") != "park" && c.value("place", "") != "iit_ground") return fail("Exercise in the park.");
         if (needv("energy") < 20) return fail("You are too tired to exercise.");
         pass(45);
         need("energy", -10); need("health", 5); need("happiness", 7); need("hygiene", -15);
@@ -90,6 +90,7 @@ json Simulation::suggestions() const {
     auto add = [&](const std::string& t, const std::string& pl) { out.push_back({{"text", t}, {"place", pl}}); };
     for (auto& i : s_["invites"])
         if (i["status"] == "accepted") add("You said yes to " + i["who"].get<std::string>() + ": " + i["when"].get<std::string>(), i["place"]);
+    if (stars() > 0) add("The police want you. Get away and stay out of sight", "");
     for (auto& a : p["applications"])
         if (a["status"] == "interview") add("Interview for " + a["title"].get<std::string>() + ", " + a["when"].get<std::string>(), "office");
     if (needv("hunger") < 35 || needv("thirst") < 35) add("Eat and drink something", "cafe");
@@ -101,7 +102,7 @@ json Simulation::suggestions() const {
     if (!biz.is_null() && biz["stock"].get<int>() < 30) add("Your cafe is almost out of stock (phone, Business)", "mycafe");
     for (auto& v : s_["vehicles"]) if (v["fuel"].get<double>() < 0.6) add("Your " + v["name"].get<std::string>() + " needs petrol", "motors");
     if (needv("happiness") < 40) add("Take a walk in Moti Jheel park", "park");
-    if (s_["relationships"].size() < 3) add("Say hello to someone new", "");
+    if (s_["relationships"].size() < 7) add("Say hello to someone new", "");
     return out;
 }
 }  // namespace ks1

@@ -42,10 +42,13 @@ json Simulation::new_game(const json& c) {
     clock_ = 7 * 60;
     events_ = json::array();
     generate_population();
+    for (auto k : {"heat", "last_seen", "fights", "call", "next_call", "old_friends", "rang"}) s_.erase(k);
+    street_defaults();
     emit("life", "Good morning, " + name + ". It's your first day in Kanpur.");
     return {{"ok", true}, {"msg", "Welcome to Kanpur."}};
 }
 void Simulation::pass(double m) {
+    bool live = m <= 5;
     while (m > 1e-9) {
         double to_hour = 60.0 - std::fmod(clock_, 60.0);
         double step = std::min(m, to_hour);
@@ -53,6 +56,7 @@ void Simulation::pass(double m) {
         bool hour = step >= to_hour - 1e-9;
         clock_ = hour ? std::round((clock_ + step) / 60.0) * 60.0 : clock_ + step;
         m -= step;
+        street_tick(step, live);
         if (hour) {
             if (tod() == 0) new_day();
             new_hour();
@@ -107,6 +111,7 @@ json Simulation::execute(const json& c) {
         if (a == "deposit" || a == "withdraw") return cmd_bank(c);
         if (a == "buy") return cmd_buy(c);
         if (a == "travel") return cmd_travel(c);
+        if (a == "metro") return cmd_metro(c);
         if (a == "sleep") return cmd_sleep(c);
         if (a == "study") return cmd_study(c);
         if (a == "jobs") return {{"ok", true}, {"jobs", job_list()}};
@@ -119,6 +124,8 @@ json Simulation::execute(const json& c) {
         if (a == "say") return cmd_say(c);
         if (a == "apply_ai") return cmd_apply_ai(c);
         if (a == "invite_reply") return cmd_invite(c);
+        if (a == "call") return cmd_call(c);
+        if (a == "hit" || a == "hurt" || a == "spotted" || a == "arrest") return cmd_street(c);
         if (a.rfind("vehicle_", 0) == 0) return cmd_vehicle(c);
         if (a.rfind("biz_", 0) == 0) return cmd_business(c);
         return cmd_simple(c);
@@ -133,12 +140,12 @@ json Simulation::snapshot() const {
         const json* n = npc(std::stoi(k));
         contacts.push_back({{"id", std::stoi(k)}, {"name", (*n)["name"]}, {"job", (*n)["job"]}, {"trust", r["trust"]},
                             {"friendship", r["friendship"]}, {"respect", r["respect"]}, {"affection", r["affection"]},
-                            {"contact", r["contact"]}, {"met", r["met"]}, {"memories", r["memories"]}, {"history", r["history"]}});
+                            {"contact", r["contact"]}, {"bond", r.value("bond", "")}, {"met", r["met"]}, {"memories", r["memories"]}, {"history", r["history"]}});
     }
     return {{"started", true}, {"player", s_["player"]}, {"minute", minute()}, {"tod", tod()}, {"day", day()},
             {"stamp", stamp(minute())}, {"weekend", weekend()}, {"weather", s_["weather"]}, {"contacts", contacts},
             {"invites", s_["invites"]}, {"messages", s_["messages"]}, {"transactions", s_["transactions"]},
-            {"log", s_["log"]}, {"notes", s_["notes"]}, {"interview", s_["interview"]}, {"vehicles", s_["vehicles"]}, {"business", s_["business"]}, {"suggestions", suggestions()}};
+            {"log", s_["log"]}, {"notes", s_["notes"]}, {"interview", s_["interview"]}, {"vehicles", s_["vehicles"]}, {"business", s_["business"]}, {"stars", stars()}, {"call", s_["call"]}, {"suggestions", suggestions()}};
 }
 json Simulation::save() const { return {{"game", "KS-1"}, {"version", kSaveVersion}, {"clock", clock_}, {"state", s_}}; }
 bool Simulation::load(const json& d, std::string& err) {
@@ -151,7 +158,9 @@ bool Simulation::load(const json& d, std::string& err) {
     // Saves from before vehicles and businesses existed.
     if (!s_.contains("vehicles")) { s_["vehicles"] = json::array(); s_["next_vehicle"] = 1; }
     if (!s_.contains("business")) s_["business"] = nullptr;
+    add_district_people();  // Saves from before Kalyanpur existed.
     clock_ = d["clock"];
+    street_defaults();
     events_ = json::array();
     rng_.seed(uint32_t(minute() * 31 + s_.value("seed", 1)));
     return true;

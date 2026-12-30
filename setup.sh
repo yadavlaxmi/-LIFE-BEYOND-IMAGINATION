@@ -13,6 +13,5 @@ if [ ! -f tools/godot-cpp/bin/libgodot-cpp.linux.template_debug.x86_64.a ]; then
   (cd tools/godot-cpp && PYTHONPATH=../pylib python3 -m SCons -j4 platform=linux target=template_debug build_profile=../../bridge/build_profile.json)
 fi
 (cd service && npm install --no-fund --no-audit)
-make bridge
-./tools/godot/godot --headless --path game --import
+make import
 echo "Ready. Run ./play.sh"

@@ -1,4 +1,191 @@
 {
+ "districts": {
+  "swaroop": {
+   "name": "Swaroop Nagar, Moti Jheel and Gumti",
+   "garage": "motors",
+   "arrive": "home"
+  },
+  "kalyanpur": {
+   "name": "Kalyanpur and IIT Kanpur",
+   "garage": "motors2",
+   "arrive": "metro_iit",
+   "count": 140,
+   "zones": 28,
+   "zone": "home_zone_k",
+   "local": {
+    "tapri": "tapri_gate",
+    "cafe": "dhaba",
+    "shop": "mart",
+    "park": "iit_ground",
+    "temple": "iit_ground"
+   },
+   "evening": [
+    "dhaba",
+    "iit_ground",
+    "mart",
+    "tapri_gate",
+    "iit_ground"
+   ],
+   "jobs": [
+    {
+     "id": "iit_student",
+     "name": "IIT student",
+     "place": "klib",
+     "start": 9,
+     "hours": 8,
+     "age": [
+      18,
+      24
+     ],
+     "field": ""
+    },
+    {
+     "id": "iit_student",
+     "name": "IIT student",
+     "place": "klib",
+     "start": 11,
+     "hours": 8,
+     "age": [
+      18,
+      26
+     ],
+     "field": ""
+    },
+    {
+     "id": "researcher",
+     "name": "robotics researcher",
+     "place": "lab",
+     "start": 9,
+     "hours": 8,
+     "age": [
+      23,
+      45
+     ],
+     "field": "research"
+    },
+    {
+     "id": "engineer",
+     "name": "software engineer",
+     "place": "lab",
+     "start": 10,
+     "hours": 8,
+     "age": [
+      23,
+      40
+     ],
+     "field": "software"
+    },
+    {
+     "id": "cook",
+     "name": "dhaba cook",
+     "place": "dhaba",
+     "start": 7,
+     "hours": 9,
+     "age": [
+      22,
+      55
+     ],
+     "field": ""
+    },
+    {
+     "id": "waiter",
+     "name": "dhaba staff",
+     "place": "dhaba",
+     "start": 13,
+     "hours": 9,
+     "age": [
+      19,
+      35
+     ],
+     "field": ""
+    },
+    {
+     "id": "shopkeeper",
+     "name": "shopkeeper",
+     "place": "mart",
+     "start": 9,
+     "hours": 11,
+     "age": [
+      25,
+      60
+     ],
+     "field": ""
+    },
+    {
+     "id": "coach",
+     "name": "athletics coach",
+     "place": "iit_ground",
+     "start": 6,
+     "hours": 6,
+     "age": [
+      25,
+      50
+     ],
+     "field": "coach"
+    },
+    {
+     "id": "metro",
+     "name": "metro station staff",
+     "place": "metro_iit",
+     "start": 7,
+     "hours": 9,
+     "age": [
+      22,
+      45
+     ],
+     "field": ""
+    },
+    {
+     "id": "driver",
+     "name": "auto-rickshaw driver",
+     "place": "metro_kalyanpur",
+     "start": 8,
+     "hours": 11,
+     "age": [
+      21,
+      55
+     ],
+     "field": ""
+    },
+    {
+     "id": "seeker",
+     "name": "job seeker",
+     "place": "klib",
+     "start": 10,
+     "hours": 6,
+     "age": [
+      20,
+      30
+     ],
+     "field": ""
+    }
+   ]
+  }
+ },
+ "metro": [
+  {
+   "id": "metro_iit",
+   "km": 0
+  },
+  {
+   "id": "metro_kalyanpur",
+   "km": 0.7
+  },
+  {
+   "id": "metro",
+   "km": 7.8
+  }
+ ],
+ "roads": {
+  "road_kalyanpur": {
+   "to": "road_city",
+   "km": 5.4
+  },
+  "road_city": {
+   "to": "road_kalyanpur",
+   "km": 5.4
+  }
+ },
  "vehicles": [
   {
    "id": "scooter_used",
@@ -21,6 +208,28 @@
    "kmpl": 50,
    "top": 17,
    "wear": 0.8
+  },
+  {
+   "id": "bike_used",
+   "name": "Used motorcycle",
+   "kind": "bike",
+   "price": 34000,
+   "rent": 300,
+   "tank": 10,
+   "kmpl": 55,
+   "top": 19,
+   "wear": 1.5
+  },
+  {
+   "id": "bike_new",
+   "name": "New motorcycle",
+   "kind": "bike",
+   "price": 92000,
+   "rent": 0,
+   "tank": 11,
+   "kmpl": 60,
+   "top": 23,
+   "wear": 0.7
   },
   {
    "id": "car_used",
@@ -63,6 +272,13 @@
    "name": "Coaching lane unit",
    "rent": 1900,
    "footfall": 0.75
+  },
+  {
+   "id": "unit_gate",
+   "name": "IIT gate unit",
+   "rent": 3800,
+   "footfall": 1.2,
+   "area": "kalyanpur"
   }
  ],
  "petrol": 98,
@@ -175,11 +391,152 @@
    "fictional": true
   },
   {
+   "id": "tapri",
+   "name": "Pandit ji ki tapri",
+   "open": 6,
+   "close": 23,
+   "sells": [
+    "cutting",
+    "chai",
+    "bun_maska",
+    "maggi",
+    "samosa",
+    "biscuits"
+   ],
+   "fictional": true
+  },
+  {
+   "id": "tapri_lane",
+   "name": "Coaching lane tapri",
+   "open": 6,
+   "close": 22,
+   "sells": [
+    "cutting",
+    "chai",
+    "bun_maska",
+    "maggi",
+    "samosa",
+    "biscuits"
+   ],
+   "fictional": true
+  },
+  {
    "id": "metro",
    "name": "Moti Jheel metro station",
    "open": 6,
    "close": 22,
    "sells": []
+  },
+  {
+   "id": "road_kalyanpur",
+   "name": "GT Road to Kalyanpur",
+   "open": 0,
+   "close": 24,
+   "sells": []
+  },
+  {
+   "id": "dhaba",
+   "name": "GT Road Dhaba",
+   "open": 6,
+   "close": 24,
+   "sells": [
+    "chai",
+    "samosa",
+    "thali",
+    "water"
+   ],
+   "area": "kalyanpur",
+   "fictional": true
+  },
+  {
+   "id": "mart",
+   "name": "Kalyanpur Mart",
+   "open": 9,
+   "close": 22,
+   "sells": [
+    "water",
+    "fruit",
+    "biscuits",
+    "kurta",
+    "shirt"
+   ],
+   "area": "kalyanpur",
+   "fictional": true
+  },
+  {
+   "id": "tapri_gate",
+   "name": "IIT gate tapri",
+   "open": 6,
+   "close": 24,
+   "sells": [
+    "cutting",
+    "chai",
+    "bun_maska",
+    "maggi",
+    "samosa",
+    "biscuits"
+   ],
+   "area": "kalyanpur",
+   "fictional": true
+  },
+  {
+   "id": "lab",
+   "name": "Vidya Robotics Lab",
+   "open": 8,
+   "close": 20,
+   "sells": [],
+   "area": "kalyanpur",
+   "closed_sunday": true,
+   "fictional": true
+  },
+  {
+   "id": "klib",
+   "name": "P K Kelkar Library",
+   "open": 8,
+   "close": 24,
+   "sells": [],
+   "area": "kalyanpur"
+  },
+  {
+   "id": "iit_ground",
+   "name": "IIT PE Ground",
+   "open": 5,
+   "close": 22,
+   "sells": [],
+   "area": "kalyanpur"
+  },
+  {
+   "id": "motors2",
+   "name": "Kalyanpur Motors and petrol",
+   "open": 6,
+   "close": 23,
+   "sells": [],
+   "area": "kalyanpur",
+   "fictional": true
+  },
+  {
+   "id": "metro_iit",
+   "name": "IIT Kanpur metro station",
+   "open": 6,
+   "close": 22,
+   "sells": [],
+   "area": "kalyanpur"
+  },
+  {
+   "id": "metro_kalyanpur",
+   "name": "Kalyanpur metro station",
+   "open": 6,
+   "close": 22,
+   "sells": [],
+   "area": "kalyanpur"
+  },
+  {
+   "id": "road_city",
+   "name": "GT Road to Swaroop Nagar",
+   "open": 0,
+   "close": 24,
+   "sells": [],
+   "area": "kalyanpur"
   }
  ],
  "items": [
@@ -193,6 +550,37 @@
     "happiness": 4
    },
    "minutes": 10
+  },
+  {
+   "id": "cutting",
+   "name": "Cutting chai",
+   "price": 10,
+   "effects": {
+    "thirst": 8,
+    "energy": 5,
+    "happiness": 3
+   },
+   "minutes": 6
+  },
+  {
+   "id": "bun_maska",
+   "name": "Bun maska",
+   "price": 25,
+   "effects": {
+    "hunger": 16,
+    "happiness": 4
+   },
+   "minutes": 8
+  },
+  {
+   "id": "maggi",
+   "name": "Plate of Maggi",
+   "price": 45,
+   "effects": {
+    "hunger": 30,
+    "happiness": 6
+   },
+   "minutes": 12
   },
   {
    "id": "coffee",
@@ -740,6 +1128,52 @@
     "A beginner wants to lose 10 kg in two weeks. What do you say?",
     "Someone feels knee pain while running. What do you do?"
    ]
+  },
+  {
+   "id": "research",
+   "name": "research assistant",
+   "company": "Vidya Robotics Lab",
+   "place": "lab",
+   "education": "graduate",
+   "salary": 32000,
+   "start": 9,
+   "hours": 8,
+   "skills": {
+    "programming": 25,
+    "data": 25,
+    "writing": 12
+   },
+   "levels": [
+    "Research Assistant",
+    "Research Associate",
+    "Project Scientist"
+   ],
+   "topics": [
+    "research",
+    "researcher",
+    "robotics",
+    "scientist",
+    "रिसर्च",
+    "शोध"
+   ],
+   "keywords": [
+    "test",
+    "measure",
+    "data",
+    "question",
+    "repeat",
+    "notes",
+    "result",
+    "wrong",
+    "sensor",
+    "robot",
+    "compare",
+    "paper"
+   ],
+   "questions": [
+    "Your experiment gives a different result each time. What do you do?",
+    "Explain a robot to someone who has never seen one."
+   ]
   }
  ],
  "interview": {
@@ -1202,7 +1636,7 @@
    "park",
    "temple",
    "shop",
-   "cafe",
+   "tapri",
    "park"
   ]
  },
@@ -1400,7 +1834,7 @@
   "city": {
    "en": [
     "Kanpur is loud and warm. Go to Moti Jheel in the evening, and see JK Temple lit up at night.",
-    "The metro stops at Moti Jheel. An auto will take you anywhere here."
+    "The metro runs from Moti Jheel to IIT Kanpur. An auto will take you anywhere."
    ],
    "hinglish": [
     "Kanpur ki baat hi alag hai! Shaam ko Moti Jheel jao, aur raat mein JK Temple dekho."
@@ -1562,5 +1996,21 @@
   "How was your day?",
   "Aaj chai bahut acchi bani thi. Thought of you.",
   "All good with you? Tell me if you need anything."
- ]
+ ],
+ "calls": {
+  "tapri": [
+   "Oye {player}! Kahan hai? Tapri pe aa ja, garam chai ready hai!",
+   "Hello {player}? Bahut din ho gaye yaar. Come to the tapri, chai is on me.",
+   "{player}, abhi free hai? Let's sit at the tapri for a bit. I have news."
+  ],
+  "park": [
+   "{player}! The weather is too good to stay in. Park chalein?",
+   "Hello {player}, come for a walk in the park? Thoda ghoom ke aate hain."
+  ],
+  "chat": [
+   "Hello {player}! Kuch nahi, bas aise hi phone kiya. How are you?",
+   "{player}! Match dekha kal? What a finish! Aur bata, sab theek?",
+   "Hi {player}, I was just thinking of our old days. Kya chal raha hai?"
+  ]
+ }
 }

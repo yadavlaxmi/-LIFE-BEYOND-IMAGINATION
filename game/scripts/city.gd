@@ -1,10 +1,16 @@
 class_name City
 extends Node3D
-## Builds the district from district.json: roads, buildings, water, trees,
-## metro viaduct and landmarks. Geometry is merged into 200 m chunks.
+## Builds one district at a time from its map file: roads, buildings, water,
+## trees, metro viaduct and landmarks. Geometry is merged into 200 m chunks.
+## All districts share one coordinate system, so places never overlap.
+const FILES := {"swaroop": "res://data/district.json", "kalyanpur": "res://data/district_kalyanpur.json"}
 const CHUNK := 200.0
-const WALLS: Array[Color] = [Color(.86,.78,.62), Color(.83,.65,.5), Color(.74,.76,.72), Color(.9,.86,.78), Color(.62,.73,.74), Color(.85,.72,.72), Color(.8,.74,.45), Color(.7,.6,.52), Color(.66,.74,.6)]
+const WALLS: Array[Color] = [Color(.8,.72,.56), Color(.76,.57,.42), Color(.68,.68,.64), Color(.84,.8,.71), Color(.55,.64,.64), Color(.75,.6,.56), Color(.74,.65,.4), Color(.63,.54,.46), Color(.58,.64,.52), Color(.82,.81,.78)]
+const SHOPS := ["शर्मा किराना स्टोर", "Gupta Medical Store", "श्री बालाजी मिष्ठान", "Verma Mobile Point", "कानपुर चाट भंडार", "New Fashion Tailors", "अवध बुक डिपो", "Star Electricals", "गंगा वस्त्र भंडार", "City Hair Salon", "Royal Footwear", "जनता हार्डवेयर", "Om Digital Studio", "अन्नपूर्णा भोजनालय", "Singh Auto Parts", "Laxmi Jewellers"]
 var data: Dictionary
+var here := ""                   # The district that is built now.
+var places := {}                 # Places of every district, by id.
+var _maps := {}
 var graph := AStar3D.new()        # Walkable and drivable road graph.
 var road_edges: Array = []        # [node_a, node_b, width] for traffic.
 var lamps: PackedVector3Array = []
@@ -15,16 +21,36 @@ var lamp_glow: StandardMaterial3D
 var chunks: Array[MeshInstance3D] = []
 var _nodes := {}
 
-func build() -> void:
-	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/district.json"))
+func build(area := "swaroop") -> bool:   # False if that district is already standing.
+	if area == here: return false
+	if _maps.is_empty():
+		for k in FILES: _maps[k] = JSON.parse_string(FileAccess.get_file_as_string(FILES[k])); _maps[k].places.merge(Tapri.places(k)); places.merge(_maps[k].places)
+		Settings.changed.connect(_view_range)
+	for c in get_children(): remove_child(c); c.queue_free()
+	graph = AStar3D.new(); road_edges = []; lamps = PackedVector3Array(); rail_paths = []; chunks = []; _nodes = {}
+	here = area; data = _maps[area]
 	facade = _shader("facade"); ground = _shader("ground")
-	_ground(); _roads(); _areas(); _buildings(); _trees(); _lamps(); _metro(); _temple(); _labels(); garage(); to_let()
-	Settings.changed.connect(_view_range)
+	_ground(); _roads(); _areas(); _buildings(); _trees(); _lamps(); _wires(); _metro(); _temple(); _campus(); _tracks(); _labels(); garage(); to_let()
+	for id in Tapri.AT[area]: var a: Array = Tapri.AT[area][id]; var t := Tapri.new(); t.name = id; t.position = Vector3(a[0], .04, a[1]); t.rotation.y = atan2(a[2], a[3]); add_child(t)
 	_view_range()
+	return true
+func area_of(id: String) -> String:
+	if id == "mycafe": id = _unit()
+	if id.begins_with("home_zone_k"): return "kalyanpur"
+	return Sim.place(id).get("area", "swaroop") if not id.begins_with("unit_") else ("kalyanpur" if _maps.kalyanpur.places.has(id) else "swaroop")
+func area_at(p: Vector3) -> String:
+	var best := "swaroop"; var bd := INF
+	for k in _maps:
+		var b: Array = _maps[k].bounds; var d := Vector2(p.x, p.z).distance_to(Vector2(clampf(p.x, b[0], b[1]), clampf(p.z, b[2], b[3])))
+		if d < bd: bd = d; best = k
+	return best
+func garage_id() -> String: return Sim.content.districts[here].garage
 
 func _shader(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/%s.gdshader" % n)
+	m.set_shader_parameter("noise", load("res://textures/noise.png"))
+	for t in {"facade": ["plaster"], "ground": ["asphalt", "soil"]}.get(n, []): m.set_shader_parameter(t + ("" if n == "facade" else "_map"), load("res://textures/%s.png" % t))
 	return m
 
 static func mat(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
@@ -45,21 +71,22 @@ func _add(st: SurfaceTool, m: Material, ranged := true) -> MeshInstance3D:
 	return mi
 
 func _ground() -> void:
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(3200, 3200)
+	var b: Array = data.bounds
+	var mid := Vector3((b[0] + b[1]) / 2, 0, (b[2] + b[3]) / 2); var hx: float = (b[1] - b[0]) / 2; var hz: float = (b[3] - b[2]) / 2
+	var X := Vector3(hx + 700, 0, 0); var Z := Vector3(0, 0, hz + 875)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for v in [Vector3(-1600,0,-1600), Vector3(1600,0,-1600), Vector3(1600,0,1600), Vector3(-1600,0,-1600), Vector3(1600,0,1600), Vector3(-1600,0,1600)]:
-		st.set_color(Color.BLACK); st.set_normal(Vector3.UP); st.add_vertex(v)
+	for v in [-X - Z, X - Z, X + Z, -X - Z, X + Z, -X + Z]:
+		st.set_color(Color.BLACK); st.set_normal(Vector3.UP); st.add_vertex(mid + v)
 	_add(st, ground, false)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	cs.shape = WorldBoundaryShape3D.new()
+	cs.position = mid   # Jolt's ground plane has a limited size, so keep it under this district.
 	body.add_child(cs)
 	add_child(body)
 	# Invisible walls at the edge of the built district.
-	var b: Array = data.bounds
-	for w in [[Vector3(b[0], 20, 0), Vector3(1, 40, 2000)], [Vector3(b[1], 20, 0), Vector3(1, 40, 2000)], [Vector3(0, 20, b[2]), Vector3(2400, 40, 1)], [Vector3(0, 20, b[3]), Vector3(2400, 40, 1)]]:
+	for w in [[Vector3(b[0], 20, mid.z), Vector3(1, 40, hz * 2)], [Vector3(b[1], 20, mid.z), Vector3(1, 40, hz * 2)], [Vector3(mid.x, 20, b[2]), Vector3(hx * 2, 40, 1)], [Vector3(mid.x, 20, b[3]), Vector3(hx * 2, 40, 1)]]:
 		var c := CollisionShape3D.new()
 		var s := BoxShape3D.new()
 		s.size = w[1]; c.shape = s; c.position = w[0]
@@ -176,7 +203,8 @@ func _buildings() -> void:
 			var a: Vector3 = pts[i]; var d: Vector3 = pts[(i + 1) % pts.size()]
 			var out := (d - a).cross(Vector3.UP).normalized() * -1.0
 			var front := face != Vector3.ZERO and out.dot(face) > 0.7
-			_wall(st, d, a, h + 0.8, col, seed, 1.0 if front and b.kind == "shop" else 0.0, f)
+			_wall(st, a, d, h + 0.8, col, seed, 1.0 if front and b.kind == "shop" else (0.0 if front or face == Vector3.ZERO else -1.0), f)
+			if front and b.kind == "shop" and not b.has("place") and rng.randf() < .75: _shop_sign((a + d) / 2 + face * .08, a.distance_to(d), face)
 			if front and h > 5 and rng.randf() < 0.75:   # Balconies on the street side.
 				for fl in range(1, int(h / 3.2)):
 					if rng.randf() < 0.3: continue
@@ -196,6 +224,34 @@ func _buildings() -> void:
 	var tm := CylinderMesh.new(); tm.top_radius = 0.6; tm.bottom_radius = 0.65; tm.height = 1.4; tm.radial_segments = 10; tm.rings = 1
 	_multi(tm, mat(Color(.05, .05, .055), 0.5), tanks)
 
+# A painted board over the shop. Names are made up.
+func _shop_sign(p: Vector3, w: float, face: Vector3) -> void:
+	var l := Label3D.new(); l.text = SHOPS[hash(p.snapped(Vector3.ONE)) % SHOPS.size()]; l.font = UI.font(); l.font_size = 64; l.outline_size = 10; l.pixel_size = minf(.0075, (w - .6) / 720.0); l.modulate = Color(1, .96, .85); l.outline_modulate = Color(.12, .05, .04)
+	l.position = p + Vector3.UP * 2.77; l.basis = Basis.looking_at(-face); l.visibility_range_end = 60; l.double_sided = false; add_child(l)
+# Concrete electricity poles along the lanes, with sagging wires.
+func _wires() -> void:
+	var poles: Array[Transform3D] = []; var arms: Array[Transform3D] = []; var tools := {}; var doors: Array = data.places.keys().filter(func(k): return not k.begins_with("home_zone")).map(func(k): return Vector3(data.places[k].x, 0, data.places[k].z))
+	for r in data.roads:
+		if r.w < 5 or r.w > 9 or r.bridge or (r.kind == "service"): continue
+		var next := 8.0; var along := 0.0; var last := Vector3.INF
+		for i in range(r.pts.size() - 1):
+			var a := Vector3(r.pts[i][0], 0, r.pts[i][1]); var b := Vector3(r.pts[i + 1][0], 0, r.pts[i + 1][1]); var l := a.distance_to(b)
+			while l > .1 and next < along + l:
+				var dir := (b - a) / l; var side := dir.cross(Vector3.UP); var p: Vector3 = a + dir * (next - along) - side * (r.w / 2 + .9)
+				if doors.any(func(q): return q.distance_to(p) < 5.0): next += 6.0; continue   # Never in front of a door.
+				poles.append(Transform3D(Basis(), p + Vector3.UP * 3.9)); arms.append(Transform3D(Basis.looking_at(dir), p + Vector3.UP * 7.3))
+				if last != Vector3.INF:
+					var st := _chunk_tool(tools, p)
+					for o in [-.55, 0.0, .55]:
+						for k in 6:   # Thin upright ribbons that hang in a curve.
+							var u := k / 6.0; var v := (k + 1) / 6.0; var q: Vector3 = last.lerp(p, u) + side * o + Vector3.UP * (7.38 - 2.4 * u * (1 - u)); var w: Vector3 = last.lerp(p, v) + side * o + Vector3.UP * (7.38 - 2.4 * v * (1 - v)); var t := Vector3.UP * .045
+							for x in [q, w, w + t, q, w + t, q + t]: st.set_normal(Vector3.UP); st.add_vertex(x)
+				last = p; next += 30.0
+			along += l
+	var black := mat(Color(.03, .03, .03)); black.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for st in tools.values(): _add(st, black).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := CylinderMesh.new(); pm.top_radius = .09; pm.bottom_radius = .15; pm.height = 7.8; pm.radial_segments = 6; pm.rings = 1; _multi(pm, mat(Color(.52, .5, .47)), poles)
+	var am := BoxMesh.new(); am.size = Vector3(1.35, .08, .08); _multi(am, mat(Color(.3, .29, .28)), arms)
 func _vbox(st: SurfaceTool, c: Vector3, s: Vector3, fwd: Vector3, col: Color) -> void:
 	var r := fwd.cross(Vector3.UP).normalized() * s.x / 2; var u := Vector3.UP * s.y / 2; var f := fwd.normalized() * s.z / 2
 	for q in [[f, r, u], [-f, -r, u], [r, -f, u], [-r, f, u], [u, r, -f], [-u, r, f]]:
@@ -277,13 +333,17 @@ func _metro() -> void:
 	_multi(pm, conc, pillars)
 	for b in data.buildings:
 		if b.kind != "train_station": continue
-		var c := Vector3.ZERO; var lo := Vector3(1e9, 0, 1e9); var hi := -lo
-		for p in b.pts: var v := Vector3(p[0], 0, p[1]); c += v; lo = lo.min(v); hi = hi.max(v)
-		c /= b.pts.size()
-		var s := hi - lo
+		# A box turned to the station's longest wall.
+		var dir := Vector3.RIGHT; var most := 0.0
+		for i in b.pts.size():
+			var p: Array = b.pts[i]; var q: Array = b.pts[(i + 1) % b.pts.size()]; var e := Vector3(q[0] - p[0], 0, q[1] - p[1])
+			if e.length() > most: most = e.length(); dir = e.normalized()
+		var turn := Basis(Vector3.UP, atan2(-dir.z, dir.x)); var lo := Vector3(1e9, 0, 1e9); var hi := -lo
+		for p in b.pts: var v := turn.inverse() * Vector3(p[0], 0, p[1]); lo = lo.min(v); hi = hi.max(v)
+		var c := turn * ((lo + hi) / 2); var s := hi - lo
 		for lv in [[6.0, 0.7, Color(.75, .76, .78)], [10.2, 0.5, Color(.7, .7, .72)], [16.0, 0.5, Color(.86, .45, .12)]]:
-			var m := _box(Vector3(s.x, lv[1], maxf(s.z, 14)), mat(lv[2], 0.6)); m.position = Vector3(c.x, lv[0], c.z); add_child(m)
-		_sign(b.name + " Metro", Vector3(c.x, 18, c.z), 90, Color(1, .8, .5))
+			var m := _box(Vector3(s.x, lv[1], maxf(s.z, 14)), mat(lv[2], 0.6)); m.position = Vector3(c.x, lv[0], c.z); m.basis = turn; add_child(m)
+		_sign(b.name if "Metro" in b.name else b.name + " Metro", Vector3(c.x, 18, c.z), 90, Color(1, .8, .5))
 
 func _lathe(profile: Array, seg: int, m: Material) -> MeshInstance3D:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -330,17 +390,45 @@ func _sign(t: String, p: Vector3, size: int, col: Color) -> Label3D:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.visibility_range_end = 220; l.font = UI.font(); add_child(l)
 	return l
 
+func _long(a: Array, b: Array, w: float, h: float, y: float, m: Material) -> MeshInstance3D:   # A box from one map point to another.
+	var p := Vector3(a[0], y, a[1]); var q := Vector3(b[0], y, b[1]); var x := _box(Vector3(w, h, p.distance_to(q)), m)
+	x.position = (p + q) / 2; x.basis = Basis.looking_at((q - p).normalized()); add_child(x); return x
+func _solid(body: StaticBody3D, x: MeshInstance3D) -> void:
+	var cs := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = (x.mesh as BoxMesh).size; cs.shape = s; cs.transform = x.transform; body.add_child(cs)
+func _campus() -> void:
+	# IIT's boundary wall, open at every mapped road, and its main gate.
+	if data.get("gate") == null: return
+	var body := StaticBody3D.new(); add_child(body); var brick := mat(Color(.6, .3, .2)); var cap := mat(Color(.8, .76, .7))
+	for w in data.walls: _solid(body, _long(w[0], w[1], .3, 2.2, 1.1, brick)); _long(w[0], w[1], .42, .12, 2.26, cap)
+	var g: Dictionary = data.gate; var at := Vector3(g.x, 0, g.z); var dir := Vector3(g.dx, 0, g.dz).normalized(); var turn := Basis.looking_at(dir); var half: float = g.w / 2 + 1.6
+	for b in [[Vector3(1.4, 6.4, 1.4), Vector3(-half, 3.2, 0)], [Vector3(1.4, 6.4, 1.4), Vector3(half, 3.2, 0)], [Vector3(half * 2 + 2.6, 1.3, 1.6), Vector3(0, 6.6, 0)]]:
+		var m := _box(b[0], brick if b[1].y < 5 else cap); m.position = at + turn * b[1]; m.basis = turn; add_child(m); _solid(body, m)
+	_sign("IIT Kanpur", at + Vector3.UP * 8.4, 110, Color(1, .9, .7))
+	for b in data.buildings:
+		if not b.has("campus") or b.get("name", "") == "": continue
+		var c := Vector3.ZERO
+		for p in b.pts: c += Vector3(p[0], 0, p[1])
+		_sign(b.name, c / b.pts.size() + Vector3.UP * (b.h + 3), 48, Color(.85, .93, 1)).visibility_range_end = 110
+func _tracks() -> void:   # The main line, on the ground. No trains yet.
+	var stone := mat(Color(.36, .33, .3)); var steel := mat(Color(.5, .48, .46), .4, .7)
+	for t in data.get("tracks", []):
+		for i in range(t.size() - 1):
+			var a: Array = t[i]; var b: Array = t[i + 1]; var n := Vector2(b[0] - a[0], b[1] - a[1]); if n.length() < .5: continue
+			n = n.normalized().orthogonal() * .84; _long(a, b, 3.4, .08, .04, stone)
+			for s in [-1, 1]: _long([a[0] + n.x * s, a[1] + n.y * s], [b[0] + n.x * s, b[1] + n.y * s], .08, .14, .13, steel)
+
 func _labels() -> void:
 	for s in data.spots:
 		var l := _sign(s.name, Vector3(s.x, 7.5, s.z), 48, Color(.85, .93, 1)); l.visibility_range_end = 70
 	for id in data.places:
-		if id.begins_with("home_zone") or id.begins_with("unit_") or id in ["temple", "metro"]: continue
+		if id.begins_with("home_zone") or id.begins_with("unit_") or id.begins_with("metro") or id == "temple": continue
 		var p: Dictionary = data.places[id]
-		_sign(Sim.place(id).name, Vector3(p.x + p.fx * 0.6, 4.6, p.z + p.fz * 0.6), 60, Color(1, .75, .25))
+		var road: bool = id.begins_with("road_")
+		_sign(Sim.place(id).name, Vector3(p.x + p.fx * 0.6, 7.0 if road else 4.6, p.z + p.fz * 0.6), 90 if road else 60, Color(1, .75, .25))
 
 func garage() -> void:
 	# Open forecourt: canopy, two pumps, kiosk and a repair bay.
-	var p: Dictionary = data.places.motors; var root := Node3D.new(); root.position = Vector3(p.cx, 0, p.cz); root.rotation.y = atan2(p.fx, p.fz); add_child(root)
+	var p: Dictionary = data.places[garage_id()]; var root := Node3D.new(); root.position = Vector3(p.cx, 0, p.cz); root.rotation.y = atan2(p.fx, p.fz); add_child(root)
 	var body := StaticBody3D.new(); root.add_child(body); var red := mat(Color(.75, .16, .12), .5); var white := mat(Color(.85, .85, .83), .6)
 	for b in [[Vector3(15, .04, 13), Vector3(0, .02, 0), mat(Color(.5, .49, .47)), false], [Vector3(9, .45, 5), Vector3(0, 4.4, 2.6), red, false], [Vector3(9.04, .16, 5.04), Vector3(0, 4.4, 2.6), white, false], [Vector3(.3, 4.2, .3), Vector3(-3.6, 2.1, 2.6), white, true], [Vector3(.3, 4.2, .3), Vector3(3.6, 2.1, 2.6), white, true],
 		[Vector3(.7, 1.5, .45), Vector3(-1.6, .75, 2.6), red, true], [Vector3(.7, 1.5, .45), Vector3(1.6, .75, 2.6), red, true], [Vector3(.5, .3, .47), Vector3(-1.6, 1.15, 2.6), mat(Color(.05, .06, .07), .2), false], [Vector3(.5, .3, .47), Vector3(1.6, 1.15, 2.6), mat(Color(.05, .06, .07), .2), false],
@@ -348,16 +436,24 @@ func garage() -> void:
 		var m := _box(b[0], b[2]); m.position = b[1]; root.add_child(m)
 		if b[3]: var cs := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = b[0]; cs.shape = s; cs.position = b[1]; body.add_child(cs)
 	var l := OmniLight3D.new(); l.position = Vector3(0, 3.8, 2.6); l.omni_range = 14; l.light_energy = 0; l.add_to_group("night_lights"); root.add_child(l)
+func units() -> Array: return Sim.content.units.map(func(u): return u.id).filter(func(i): return data.places.has(i))   # In this district.
 func to_let() -> void:
-	for id in ["unit_lake", "unit_gumti", "unit_lane"]: var p: Dictionary = data.places[id]; var l := _sign("TO LET", Vector3(p.x + p.fx * .6, 3.9, p.z + p.fz * .6), 60, Color(.6, 1, .7)); l.set_meta("unit", id); l.add_to_group("units"); l.visibility_range_end = 90
+	for id in units():
+		var p: Dictionary = data.places[id]; var l := _sign("TO LET", Vector3(p.x + p.fx * .6, 3.9, p.z + p.fz * .6), 60, Color(.6, 1, .7)); l.set_meta("unit", id); l.add_to_group("units"); l.visibility_range_end = 90
 func refresh_units() -> void:
 	var b: Variant = Sim.snap.get("business")
 	for l in get_tree().get_nodes_in_group("units"): l.text = b.name if b != null and b.unit == l.get_meta("unit") else "TO LET"
+func on_soil(p: Vector3) -> bool:   # Off every road that carries traffic.
+	for e in road_edges:
+		var a := graph.get_point_position(e[0]); var b := graph.get_point_position(e[1]); var q := Vector3(p.x, 0, p.z)
+		if Geometry3D.get_closest_point_to_segment(q, a, b).distance_squared_to(q) < (e[2] / 2) ** 2: return false
+	return true
 func on_main_road(p: Vector3) -> bool:
 	for e in road_edges:
 		if e[2] >= 9: var a := graph.get_point_position(e[0]); var b := graph.get_point_position(e[1]); var q := Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0, p.z), a, b); if q.distance_to(Vector3(p.x, 0, p.z)) < e[2] / 2: return true
 	return false
+func _unit() -> String: return Sim.snap.business.unit if Sim.snap.get("business") != null else "unit_lake"
+func spot(id: String) -> Dictionary: return places[_unit() if id == "mycafe" else id]
 func door(id: String) -> Vector3:
-	if id == "mycafe": id = Sim.snap.business.unit if Sim.snap.get("business") != null else "unit_lake"
-	var p: Dictionary = data.places[id]
+	var p := spot(id)
 	return Vector3(p.x + p.fx * 1.1, 0.1, p.z + p.fz * 1.1)

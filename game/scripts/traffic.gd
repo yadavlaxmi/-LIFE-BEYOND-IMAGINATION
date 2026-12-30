@@ -11,6 +11,8 @@ var parked: Array = []           # The player's vehicles; traffic waits behind t
 static var _mesh := {}
 func setup(c: City, p: Player) -> void:
 	city = c; player = p
+	for n in get_children(): remove_child(n); n.queue_free()   # Left over from another district.
+	out = {}; cars = []; trains = []; stands = {}; _taken = {}
 	for e in c.road_edges:
 		for q in [[e[0], e[1]], [e[1], e[0]]]:
 			if not out.has(q[0]): out[q[0]] = []
@@ -25,41 +27,14 @@ func setup(c: City, p: Player) -> void:
 				var m := City._box(b[0], City.mat(b[2], .35, .2)); m.position = b[1]; n.add_child(m)
 			coaches.append(n)
 		trains.append({"curve": cv, "n": coaches, "d": randf() * cv.get_baked_length(), "dir": 1.0 if trains.size() % 2 == 0 else -1.0})
-func body(kind: String, own := false) -> Node3D:
-	var r := Node3D.new(); var glass := City.mat(Color(.06, .08, .1), .1, .3)
-	if own: glass = City.mat(Color(.35, .45, .5, .3), .08, .2); glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var tyre := City.mat(Color(.05, .05, .05))
-	var b := func(s: Vector3, p: Vector3, m: Material) -> void: var x := City._box(s, m); x.position = p; r.add_child(x)
-	var wheel := func(x: float, z: float, rad: float) -> void:
-		var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = rad; c.bottom_radius = rad; c.height = .18; c.radial_segments = 14; m.mesh = c; m.material_override = tyre; m.rotation.z = PI / 2; m.position = Vector3(x, rad, z); r.add_child(m)
-	var L := 4.0
-	match kind:
-		"auto":
-			L = 2.7; var g := City.mat(Color(.1, .45, .2), .4); var y := City.mat(Color(.95, .75, .1), .5)
-			b.call(Vector3(1.3, .75, 2.5), Vector3(0, .65, 0), g); b.call(Vector3(1.34, .1, 2.1), Vector3(0, 1.72, .15), y); b.call(Vector3(1.3, .7, .08), Vector3(0, 1.35, 1.15), y)
-			b.call(Vector3(1.15, .62, .05), Vector3(0, 1.36, -.88), glass)
-			for s in [-1, 1]: b.call(Vector3(.05, .7, .05), Vector3(s * .6, 1.35, -.86), y); wheel.call(s * .58, .8, .22)
-			wheel.call(0, -1.05, .22)
-		"bus":
-			L = 9.5; b.call(Vector3(2.4, 2.4, 9.4), Vector3(0, 1.7, 0), City.mat([Color(.8, .2, .15), Color(.2, .4, .7)].pick_random(), .5)); b.call(Vector3(2.44, .85, 8.6), Vector3(0, 2.15, .1), glass); b.call(Vector3(2.1, 1.0, .06), Vector3(0, 2.1, -4.71), glass)
-			for s in [-1, 1]: wheel.call(s * 1.1, -3, .48); wheel.call(s * 1.1, 3, .48)
-		"scooter":
-			L = 1.8; var c := City.mat(Human.CLOTH.pick_random(), .35)
-			b.call(Vector3(.3, .35, .9), Vector3(0, .6, .35), c); b.call(Vector3(.36, .7, .1), Vector3(0, .65, -.45), c); b.call(Vector3(.6, .05, .05), Vector3(0, 1.05, -.42), tyre); wheel.call(0, -.62, .24); wheel.call(0, .65, .24)
-			if not own:
-				var h := Human.new(); r.add_child(h); h.setup(Human.random_look(randi(), randf() < .4)); h.sitting = true; h.position = Vector3(0, .28, .25)
-		_:
-			var c := City.mat([Color(.85, .85, .86), Color(.75, .1, .1), Color(.2, .22, .26), Color(.6, .63, .66), Color(.12, .25, .5)].pick_random(), .25, .35)
-			b.call(Vector3(1.62, .62, 3.9), Vector3(0, .62, 0), c); b.call(Vector3(1.45, .52, 2.1), Vector3(0, 1.18, .2), glass); b.call(Vector3(1.4, .07, 1.8), Vector3(0, 1.46, .22), c)
-			for s in [-1, 1]: wheel.call(s * .74, -1.2, .31); wheel.call(s * .74, 1.2, .31)
-			if own:   # Clear glass needs visible pillars to hold the roof up.
-				for s in [-1, 1]:
-					for z in [-.66, .3, 1.1]: b.call(Vector3(.05, .54, .07), Vector3(s * .68, 1.18, z), c)
-	var w := .5 if kind in ["car", "bus"] else .0
-	for s in ([-1, 1] if w > 0 else [0]):
-		var hl := City._box(Vector3(.22, .14, .05), head_mat()); hl.position = Vector3(s * w * (1.9 if kind == "bus" else 1.1), .72, -L / 2 + (.02 if kind != "scooter" else .3)); r.add_child(hl)
-		var tl := City._box(Vector3(.2, .1, .05), tail_mat()); tl.position = Vector3(s * w * 1.2, .7, L / 2); r.add_child(tl)
-	r.set_meta("len", L)
+var stands := {}                 # Two-wheelers somebody parked: road edge -> {n, kind, paint}.
+var _look_t := 0.0
+func body(kind: String, own := false, paint := -1, rider := true) -> Node3D:
+	if paint < 0: paint = randi() % 60
+	var r := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = Bodywork.make(kind, own, paint); r.add_child(m); r.set_meta("paint", paint)
+	if not own and rider and kind in ["scooter", "auto", "bike"]:
+		var h := Human.new(); r.add_child(h); h.setup(Human.random_look(randi(), kind == "scooter" and randf() < .4)); h.sitting = true; h.riding = kind != "auto"; h.position = Vector3(0, .16, -.08) if kind == "auto" else Vector3(0, .28, .25); r.set_meta("rider", h)
+	r.set_meta("len", {"auto": 2.7, "bus": 9.5, "scooter": 1.8, "bike": 2.0, "police": 2.0}.get(kind, 3.9))
 	return r
 static func head_mat() -> StandardMaterial3D:
 	if not _mesh.has("h"): var m := City.mat(Color(.9, .9, .85)); m.emission_enabled = true; m.emission = Color(1, .95, .8); m.emission_energy_multiplier = 0; _mesh["h"] = m
@@ -75,12 +50,37 @@ func _spawn() -> void:
 		var a := city.graph.get_point_position(e[0])
 		var d := a.distance_to(player.global_position)
 		if d < 70 or d > 190: continue
-		var kind: String = "scooter" if e[2] < 8 else ["car", "car", "auto", "auto", "auto", "scooter", "scooter", "bus" if e[2] > 11 else "auto"].pick_random()
+		var kind: String = ["scooter", "bike"].pick_random() if e[2] < 8 else ["car", "car", "auto", "auto", "auto", "scooter", "bike", "bike", "bus" if e[2] > 11 else "auto"].pick_random()
 		var n := body(kind); add_child(n)
-		var body := AnimatableBody3D.new(); body.sync_to_physics = false; var cs := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = Vector3(1.6 if kind != "scooter" else .7, 1.6, n.get_meta("len")); cs.shape = s; cs.position.y = .9; body.add_child(cs); n.add_child(body)
-		cars.append({"n": n, "a": e[0], "b": e[1], "w": e[2], "t": 0.0, "v": 0.0, "max": {"bus": 7.0, "auto": 7.5, "scooter": 9.0}.get(kind, 9.5) * (1.0 if e[2] > 8 else .6), "len": n.get_meta("len"), "horn": 0.0})
+		var body := AnimatableBody3D.new(); body.sync_to_physics = false; var cs := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = Vector3(.7 if kind in ["scooter", "bike"] else 1.6, 1.6, n.get_meta("len")); cs.shape = s; cs.position.y = .9; body.add_child(cs); n.add_child(body)
+		cars.append({"n": n, "kind": kind, "a": e[0], "b": e[1], "w": e[2], "t": 0.0, "v": 0.0, "max": {"bus": 7.0, "auto": 7.5, "scooter": 9.0, "bike": 10.0}.get(kind, 9.5) * (1.0 if e[2] > 8 else .6), "len": n.get_meta("len"), "horn": 0.0, "dip": 0.0, "dipv": 0.0})
 		n.position = a + Vector3.UP * .08
 		return
+var _taken := {}
+# Scooters and motorcycles left at the roadside. The same ones stand in the same places.
+func _stands() -> void:
+	var pp := player.global_position
+	for k in stands.keys():
+		if stands[k].n.position.distance_to(pp) > 120: stands[k].n.queue_free(); stands.erase(k)
+	for i in city.road_edges.size():
+		var e: Array = city.road_edges[i]; var h := hash(i * 7919)
+		if h % 4 or e[2] < 4 or e[2] > 13 or stands.has(i) or _taken.has(i) or stands.size() >= 9: continue
+		var a := city.graph.get_point_position(e[0]); var b := city.graph.get_point_position(e[1])
+		if a.distance_to(b) < 14 or a.distance_to(pp) > 130: continue
+		var d := (b - a).normalized(); var s := d.cross(Vector3.UP) * (1.0 if h % 8 else -1.0); var p: Vector3 = a.lerp(b, .35 + (h % 30) * .01) + s * (e[2] / 2 - .45)
+		if p.distance_to(pp) > 95 or p.distance_to(pp) < 4 or city.data.places.values().any(func(q): return Vector2(q.x - p.x, q.z - p.z).length() < 6): continue
+		var kind: String = "bike" if h % 3 else "scooter"; var n := body(kind, false, h % 60, false); add_child(n); n.position = p + Vector3.UP * .08; n.basis = Basis(Vector3.UP, atan2(-d.x, -d.z) + .5) * Basis(Vector3.BACK, .12)
+		var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(.5, 1.1, 1.8); cs.shape = bs; cs.position.y = .55; sb.add_child(cs); n.add_child(sb); stands[i] = {"n": n, "kind": kind}
+## The nearest two-wheeler within reach that someone else owns, or {}.
+func loose(p: Vector3) -> Dictionary:
+	var best := {}; var bd := 2.5
+	for k in stands: var d: float = stands[k].n.position.distance_to(p); if d < bd: bd = d; best = {"n": stands[k].n, "kind": stands[k].kind, "key": k, "rider": false}
+	for c in cars: if c.kind in ["scooter", "bike"] and c.v < 2.5: var d: float = c.n.position.distance_to(p); if d < bd: bd = d; best = {"n": c.n, "kind": c.kind, "key": c, "rider": true}
+	return best
+func take(s: Dictionary) -> void:
+	if s.rider: cars.erase(s.key)
+	else: stands.erase(s.key); _taken[s.key] = true
+	s.n.queue_free()
 func _process(dt: float) -> void:
 	if city == null: return
 	for t in trains:
@@ -91,6 +91,8 @@ func _process(dt: float) -> void:
 			var o: float = clampf(t.d - i * 15.6 * t.dir, 0, L - .1); var p: Vector3 = t.curve.sample_baked(o); var q: Vector3 = t.curve.sample_baked(clampf(o + 1, 0, L)); t.n[i].visible = t.d > 40 and t.d < L - 5
 			t.n[i].position = p
 			if q.distance_to(p) > .1: t.n[i].look_at(q)
+	_look_t -= dt
+	if _look_t < 0: _look_t = 1.0; _stands()
 	if cars.size() < Settings.preset().cars and randf() < dt * 4: _spawn()
 	var pp := player.global_position
 	for c in cars.duplicate():
@@ -109,6 +111,8 @@ func _process(dt: float) -> void:
 		if stop: want = 0
 		c.v = move_toward(c.v, want, dt * (9 if want < c.v else 3))
 		c.t += c.v * dt
+		# Nose dives under braking and lifts when pulling away.
+		c.dipv += ((want - c.v if absf(want - c.v) < 1 else (3.0 if want > c.v else -9.0)) * .3 * float(c.v > .05) - 88.0 * c.dip - 6.0 * c.dipv) * minf(dt, .033); c.dip = clampf(c.dip + c.dipv * minf(dt, .033), -.05, .05); n.rotation.x = c.dip * (.5 if c.len > 6 else 1.0)
 		if c.t >= L:
 			c.t = minf(c.t - L, 1.0)
 			var opts: Array = out[c.b].filter(func(o): return o[0] != c.a and o[1] >= minf(c.w, 9))

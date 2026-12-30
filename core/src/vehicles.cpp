@@ -14,10 +14,11 @@ json* Simulation::vehicle(int id) {
 }
 json Simulation::cmd_vehicle(const json& c) {
     std::string a = c["cmd"], err;
-    bool at_garage = c.value("place", "") == "motors";
+    std::string where = c.value("place", "");
+    bool at_garage = where == "motors" || where == "motors2";
     if (a == "vehicle_buy" || a == "vehicle_rent") {
-        if (!at_garage) return fail("Go to Gumti Motors first.");
-        if (!place_open(*place("motors"))) return fail("Gumti Motors is closed.");
+        if (!at_garage) return fail("Go to a garage first.");
+        if (!place_open(*place(where))) return fail("The garage is closed.");
         const json* t = nullptr;
         for (auto& x : content_["vehicles"]) if (x["id"] == c.value("type", "")) t = &x;
         if (!t) return fail("They don't have that vehicle.");
@@ -37,12 +38,25 @@ json Simulation::cmd_vehicle(const json& c) {
         if (!rent) need("happiness", 15);
         return r;
     }
+    if (a == "vehicle_steal") return steal(c);
     json* v = vehicle(c.value("vehicle", 0));
     if (!v) return fail("You don't have that vehicle.");
     const json* t = nullptr;
     for (auto& x : content_["vehicles"]) if (x["id"] == (*v)["type"]) t = &x;
     if (!t) return fail("Unknown vehicle type.");
     bool rented = !(*v)["rented_until"].is_null();
+    bool stolen = v->value("stolen", false);
+    if (stolen && (a == "vehicle_repair" || a == "vehicle_sell")) return fail("The garage wants to see its papers. You don't have any.");
+    if (stolen && a == "vehicle_rescue") return fail("The mechanic only helps with your own vehicles.");
+    if (a == "vehicle_return") {
+        if (!stolen) return fail("That one is yours.");
+        int id = (*v)["id"];
+        auto& all = s_["vehicles"];
+        for (auto it = all.begin(); it != all.end(); ++it) if ((*it)["id"] == id) { all.erase(it); break; }
+        s_["player"]["reputation"] = std::min(100.0, s_["player"]["reputation"].get<double>() + 2);
+        add_heat(-25);
+        return good("You told the police where to find it. The owner has it back.");
+    }
     double fuel = (*v)["fuel"], cond = (*v)["condition"];
     if (a == "vehicle_drive") {
         double km = std::clamp(c.value("metres", 0.0), 0.0, 2000.0) / 1000 * kDistanceScale;
@@ -70,7 +84,7 @@ json Simulation::cmd_vehicle(const json& c) {
     }
     if (a == "vehicle_refuel") {
         if (!at_garage) return fail("There is no petrol here.");
-        if (!place_open(*place("motors"))) return fail("The pump is closed.");
+        if (!place_open(*place(where))) return fail("The pump is closed.");
         double want = (*v)["tank"].get<double>() - fuel, rate = content_["petrol"].get<double>();
         if (want < 0.1) return fail("The tank is full.");
         int64_t money = std::max(s_["player"]["bank"].get<int64_t>(), s_["player"]["cash"].get<int64_t>());
@@ -82,7 +96,7 @@ json Simulation::cmd_vehicle(const json& c) {
         return good("Filled " + std::to_string(want).substr(0, want >= 10 ? 4 : 3) + " litres for Rs " + std::to_string(std::min(cost, money)) + ".");
     }
     if (a == "vehicle_repair") {
-        if (!at_garage) return fail("Repairs are done at Gumti Motors.");
+        if (!at_garage) return fail("Repairs are done at a garage.");
         if (rented) return fail("The garage looks after rented vehicles.");
         if (cond > 95) return fail("It doesn't need repairs.");
         int64_t cost = 100 + int64_t((100 - cond) * (*t)["price"].get<double>() / 2500);
@@ -90,6 +104,22 @@ json Simulation::cmd_vehicle(const json& c) {
         (*v)["condition"] = 100.0;
         pass(45);
         return good("Repaired for Rs " + std::to_string(cost) + ".");
+    }
+    if (a == "vehicle_trip") {  // Along GT Road to the next district. These are real kilometres, so no scale.
+        auto& roads = content_["roads"];
+        std::string from = c.value("from", "");
+        if (!roads.contains(from)) return fail("That road doesn't leave the district.");
+        double km = roads[from]["km"], litres = km / (*t)["kmpl"].get<double>();
+        if (cond <= 0) return fail("It needs repairs first.");
+        if (fuel < litres) return fail("Not enough petrol for the trip. Fill up first.");
+        (*v)["fuel"] = fuel - litres;
+        (*v)["km"] = (*v)["km"].get<double>() + km;
+        (*v)["condition"] = std::max(0.0, cond - km * (*t)["wear"].get<double>() * 0.03);
+        (*v)["on_road"] = false;
+        auto r = good("You drove " + std::to_string(km).substr(0, 3) + " km along GT Road.");
+        r["to"] = roads[from]["to"];
+        pass(km * 60 / ((*v)["kind"] == "car" ? 28 : 25));  // Last: a rental can end on the way, and then v is gone.
+        return r;
     }
     if (a == "vehicle_rescue") {  // Works anywhere, so nobody gets stuck.
         if (!pay(kTow, "auto", "Roadside help", err)) return fail(err);
@@ -101,7 +131,7 @@ json Simulation::cmd_vehicle(const json& c) {
         return good("A mechanic brought it to you with a litre of petrol.");
     }
     if (a == "vehicle_sell") {
-        if (!at_garage) return fail("Sell it at Gumti Motors.");
+        if (!at_garage) return fail("Sell it at a garage.");
         if (rented) return fail("You can't sell a rented vehicle.");
         int64_t value = int64_t((*t)["price"].get<double>() * (0.35 + 0.35 * cond / 100));
         std::string nm = (*v)["name"];
@@ -117,7 +147,7 @@ void Simulation::vehicles_hour() {
     auto& all = s_["vehicles"];
     for (auto it = all.begin(); it != all.end();) {
         if (!(*it)["rented_until"].is_null() && minute() >= (*it)["rented_until"].get<int64_t>()) {
-            emit("life", "Your rental is over. Gumti Motors collected the " + (*it)["name"].get<std::string>() + ".");
+            emit("life", "Your rental is over. The garage collected the " + (*it)["name"].get<std::string>() + ".");
             it = all.erase(it);
             continue;
         }

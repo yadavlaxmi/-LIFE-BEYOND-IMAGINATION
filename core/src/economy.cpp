@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include "ks1/simulation.hpp"
 namespace ks1 {
 static json fail(const std::string& m) { return {{"ok", false}, {"msg", m}}; }
@@ -65,6 +66,34 @@ json Simulation::cmd_travel(const json& c) {
     pass(mins);
     auto r = good("Auto fare Rs " + std::to_string(fare) + ".");
     r["fare"] = fare;
+    return r;
+}
+// {"from": station} lists trains; adding "to" rides one.
+json Simulation::cmd_metro(const json& c) {
+    const json *from = nullptr, *to = nullptr;
+    for (auto& s : content_["metro"]) {
+        if (s["id"] == c.value("from", "")) from = &s;
+        if (s["id"] == c.value("to", "")) to = &s;
+    }
+    if (!from) return fail("Go to a metro station first.");
+    if (!place_open(*place((*from)["id"]))) return fail("The metro runs from 6:00 to 22:00.");
+    auto trip = [&](const json& s) {
+        double km = std::abs(s["km"].get<double>() - (*from)["km"].get<double>());
+        return json{{"id", s["id"]}, {"name", (*place(s["id"]))["name"]}, {"fare", 10 + 5 * int(km / 2)}, {"minutes", 4 + int(std::lround(km * 2))}};
+    };
+    if (!c.contains("to")) {
+        auto r = good("");
+        r["trains"] = json::array();
+        for (auto& s : content_["metro"]) if (&s != from) r["trains"].push_back(trip(s));
+        return r;
+    }
+    if (!to || to == from) return fail("Choose another station.");
+    json t = trip(*to);
+    std::string err;
+    if (!pay(t["fare"], "auto", "Metro to " + t["name"].get<std::string>(), err)) return fail(err);
+    pass(t["minutes"].get<double>());
+    auto r = good("Metro fare Rs " + std::to_string(t["fare"].get<int>()) + ".");
+    r["fare"] = t["fare"];
     return r;
 }
 void Simulation::bill_rent() {

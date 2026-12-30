@@ -2,6 +2,7 @@
 """Source of game/data/content.json. Edit here, then run: python3 data/make_content.py"""
 import json, os
 P = lambda id, name, o=0, c=24, sells=(), **k: dict(id=id, name=name, open=o, close=c, sells=list(sells), **k)
+TEA = ["cutting", "chai", "bun_maska", "maggi", "samosa", "biscuits"]
 places = [
     P("home", "Your rented room"), P("cafe", "Chai Adda", 7, 23, ["chai", "coffee", "samosa", "thali", "water"], fictional=True),
     P("shop", "Gumti General Store", 9, 21, ["water", "fruit", "biscuits", "kurta", "shirt"], fictional=True),
@@ -10,9 +11,20 @@ places = [
     P("library", "Moti Jheel Reading Room", 8, 21, fictional=True),
     P("school", "Arya Vidya Coaching", 7, 20, closed_sunday=True, fictional=True),
     P("hospital", "LLR Hospital"), P("park", "Moti Jheel park", 5, 22), P("temple", "JK Temple", 5, 22), P("motors", "Gumti Motors and petrol", 6, 23, fictional=True), P("mycafe", "Your cafe", fictional=True),
-    P("metro", "Moti Jheel metro station", 6, 22)]
+    P("tapri", "Pandit ji ki tapri", 6, 23, TEA, fictional=True), P("tapri_lane", "Coaching lane tapri", 6, 22, TEA, fictional=True),
+    P("metro", "Moti Jheel metro station", 6, 22), P("road_kalyanpur", "GT Road to Kalyanpur")]
+K = lambda *a, **k: P(*a, area="kalyanpur", **k)
+places += [
+    K("dhaba", "GT Road Dhaba", 6, 24, ["chai", "samosa", "thali", "water"], fictional=True), K("mart", "Kalyanpur Mart", 9, 22, ["water", "fruit", "biscuits", "kurta", "shirt"], fictional=True),
+    K("tapri_gate", "IIT gate tapri", 6, 24, TEA, fictional=True),
+    K("lab", "Vidya Robotics Lab", 8, 20, closed_sunday=True, fictional=True), K("klib", "P K Kelkar Library", 8, 24),
+    K("iit_ground", "IIT PE Ground", 5, 22), K("motors2", "Kalyanpur Motors and petrol", 6, 23, fictional=True),
+    K("metro_iit", "IIT Kanpur metro station", 6, 22), K("metro_kalyanpur", "Kalyanpur metro station", 6, 22), K("road_city", "GT Road to Swaroop Nagar")]
 items = [dict(id=a, name=b, price=c, effects=d, minutes=m, **k) for a, b, c, d, m, k in [
     ("chai", "Kulhad chai", 15, dict(thirst=12, energy=6, happiness=4), 10, {}),
+    ("cutting", "Cutting chai", 10, dict(thirst=8, energy=5, happiness=3), 6, {}),
+    ("bun_maska", "Bun maska", 25, dict(hunger=16, happiness=4), 8, {}),
+    ("maggi", "Plate of Maggi", 45, dict(hunger=30, happiness=6), 12, {}),
     ("coffee", "Filter coffee", 60, dict(thirst=10, energy=14, happiness=3), 12, {}),
     ("samosa", "Samosa plate", 30, dict(hunger=20, happiness=4, health=-1), 10, {}),
     ("thali", "Veg thali", 120, dict(hunger=60, thirst=15, happiness=5, health=2), 25, {}),
@@ -35,7 +47,8 @@ careers = [
  C("bank", "bank clerk", "Ganga Sahakari Bank", "bank", "graduate", 30000, 10, 7, dict(business=28, data=15, communication=18), ["Clerk", "Officer", "Branch Manager"], ["bank job", "banking", "clerk", "accountant", "बैंक"], ["customer", "form", "check", "verify", "rules", "careful", "account", "fraud", "record", "polite"], ["Someone asks you for another person's account balance. What do you do?", "How do you avoid mistakes when it's crowded?"]),
  C("journalist", "journalist", "Kanpur Samvaad", "office", "graduate", 25000, 10, 8, dict(writing=32, communication=25), ["Reporter", "Senior Reporter", "Editor"], ["journalist", "reporter", "news", "journalism", "पत्रकार"], ["source", "facts", "verify", "interview", "story", "people", "deadline", "truth", "write", "public"], ["You hear a rumour about a school closing. How do you report it?", "What story about this neighbourhood should be told?"]),
  C("designer", "designer", "Doab Studio", "office", "diploma", 27000, 10, 8, dict(design=32, communication=15), ["Junior Designer", "Designer", "Art Director"], ["designer", "graphic", "design", "डिज़ाइनर"], ["user", "colour", "color", "layout", "sketch", "feedback", "font", "brand", "simple", "client"], ["A client says 'make it pop'. What do you ask?", "How do you know when a design is finished?"]),
- C("coach", "fitness coach", "Moti Jheel Fitness Club", "park", "class12", 18000, 6, 6, dict(fitness=35, communication=15), ["Trainer", "Senior Coach", "Head Coach"], ["coach", "gym", "trainer", "fitness", "sports job", "कोच", "जिम"], ["warm", "safe", "injury", "goal", "slow", "form", "rest", "plan", "diet", "motivate"], ["A beginner wants to lose 10 kg in two weeks. What do you say?", "Someone feels knee pain while running. What do you do?"])]
+ C("coach", "fitness coach", "Moti Jheel Fitness Club", "park", "class12", 18000, 6, 6, dict(fitness=35, communication=15), ["Trainer", "Senior Coach", "Head Coach"], ["coach", "gym", "trainer", "fitness", "sports job", "कोच", "जिम"], ["warm", "safe", "injury", "goal", "slow", "form", "rest", "plan", "diet", "motivate"], ["A beginner wants to lose 10 kg in two weeks. What do you say?", "Someone feels knee pain while running. What do you do?"]),
+ C("research", "research assistant", "Vidya Robotics Lab", "lab", "graduate", 32000, 9, 8, dict(programming=25, data=25, writing=12), ["Research Assistant", "Research Associate", "Project Scientist"], ["research", "researcher", "robotics", "scientist", "रिसर्च", "शोध"], ["test", "measure", "data", "question", "repeat", "notes", "result", "wrong", "sensor", "robot", "compare", "paper"], ["Your experiment gives a different result each time. What do you do?", "Explain a robot to someone who has never seen one."])]
 interview = dict(opening="Tell me about yourself. Why this job?", good_words=["because", "learn", "team", "improve", "responsible", "example", "first", "then", "ask", "experience", "kyunki", "seekhna", "क्योंकि", "सीखना"],
  recruiters=[dict(name="Meenakshi Rao", style="friendly", strict=-0.03, hello="Hello, come in, please sit. Did you find the place easily? Let's just talk.", late="You're a little late, but never mind.", good="That's a lovely answer.", ok="Okay, I see. Let's go on.", weak="Take your time. Say a little more next time."),
   dict(name="Devendra Bajpai", style="strict", strict=0.05, hello="Sit. I have fifteen minutes. Be precise.", late="And you are late. I have noted it.", good="Good. That is a proper answer.", ok="Hm. Acceptable.", weak="That does not answer my question."),
@@ -57,7 +70,17 @@ population = dict(count=360, zones=30, named=named, jobs=jobs, styles=["cheerful
  first_f="Kavita Shreya Ayesha Nandini Simran Anjali Sunita Rekha Zoya Divya Meera Swati Farheen Komal Lakshmi Tanvi Usha Ishita Garima Bhavna".split(),
  last="Verma Sharma Singh Gupta Mishra Srivastava Yadav Tiwari Pandey Khan Ansari Shukla Dixit Kushwaha Katiyar Awasthi Saxena Trivedi Kaur Nigam".split(),
  goals=["to open a small business", "to buy a house for my parents", "to travel to the mountains", "to learn a new skill this year", "to see my family settled", "to write a book about Kanpur", "to run a half marathon"],
- evening=["cafe", "park", "temple", "shop", "cafe", "park"])
+ evening=["cafe", "park", "temple", "shop", "tapri", "park"])
+# A district's people use its own cafe, shop, park and so on. "local" maps the usual ids to that district's places.
+districts = dict(swaroop=dict(name="Swaroop Nagar, Moti Jheel and Gumti", garage="motors", arrive="home"),
+ kalyanpur=dict(name="Kalyanpur and IIT Kanpur", garage="motors2", arrive="metro_iit", count=140, zones=28, zone="home_zone_k", local=dict(tapri="tapri_gate", cafe="dhaba", shop="mart", park="iit_ground", temple="iit_ground"),
+  evening=["dhaba", "iit_ground", "mart", "tapri_gate", "iit_ground"],
+  jobs=[J("iit_student", "IIT student", "klib", 9, 8, [18, 24]), J("iit_student", "IIT student", "klib", 11, 8, [18, 26]), J("researcher", "robotics researcher", "lab", 9, 8, [23, 45], "research"), J("engineer", "software engineer", "lab", 10, 8, [23, 40], "software"),
+   J("cook", "dhaba cook", "dhaba", 7, 9, [22, 55]), J("waiter", "dhaba staff", "dhaba", 13, 9, [19, 35]), J("shopkeeper", "shopkeeper", "mart", 9, 11, [25, 60]), J("coach", "athletics coach", "iit_ground", 6, 6, [25, 50], "coach"),
+   J("metro", "metro station staff", "metro_iit", 7, 9, [22, 45]), J("driver", "auto-rickshaw driver", "metro_kalyanpur", 8, 11, [21, 55]), J("seeker", "job seeker", "klib", 10, 6, [20, 30])]))
+# Kilometres along the line, and the two ends of GT Road.
+metro = [dict(id="metro_iit", km=0), dict(id="metro_kalyanpur", km=.7), dict(id="metro", km=7.8)]
+roads = dict(road_kalyanpur=dict(to="road_city", km=5.4), road_city=dict(to="road_kalyanpur", km=5.4))
 interests = ["cricket", "music", "films", "food", "books", "technology", "fitness", "travel", "photography", "history"]
 R = lambda en, hg, hi: {"en": en, "hinglish": hg, "hi": hi}
 replies = {
@@ -76,7 +99,7 @@ replies = {
  "invite_no": R(["Maybe another time. Let's chat a bit more first."], ["Abhi nahi, phir kabhi. Pehle thodi baat toh kar lein."], ["अभी नहीं, फिर कभी।"]),
  "interests": R(["I'm into {interest}. What about you?"], ["Mujhe {interest} pasand hai. Aapko?"], ["मुझे {interest} पसंद है। आपको?"]),
  "goal": R(["Honestly? My dream is {goal}."], ["Sach bataun? Mera sapna hai {goal}."], ["सच कहूँ? मेरा सपना है: {goal}।"]),
- "city": R(["Kanpur is loud and warm. Go to Moti Jheel in the evening, and see JK Temple lit up at night.", "The metro stops at Moti Jheel. An auto will take you anywhere here."], ["Kanpur ki baat hi alag hai! Shaam ko Moti Jheel jao, aur raat mein JK Temple dekho."], ["कानपुर की बात ही अलग है! शाम को मोती झील जाइए और रात में जेके मंदिर देखिए।"]),
+ "city": R(["Kanpur is loud and warm. Go to Moti Jheel in the evening, and see JK Temple lit up at night.", "The metro runs from Moti Jheel to IIT Kanpur. An auto will take you anywhere."], ["Kanpur ki baat hi alag hai! Shaam ko Moti Jheel jao, aur raat mein JK Temple dekho."], ["कानपुर की बात ही अलग है! शाम को मोती झील जाइए और रात में जेके मंदिर देखिए।"]),
  "remember": R(["Of course I remember, {player}. You told me: {memory}."], ["Haan {player}, yaad hai. Aapne bataya tha: {memory}."], ["हाँ {player}, याद है।"]),
  "remember_empty": R(["Your face, yes. But you haven't told me much about yourself."], ["Chehra yaad hai, par aapne apne baare mein zyada bataya nahi."], ["चेहरा याद है, पर आपने अपने बारे में ज़्यादा बताया नहीं।"]),
  "praise": R(["That's kind of you. Thank you!"], ["Arre, shukriya! Accha laga sunke."], ["अरे, शुक्रिया! सुनकर अच्छा लगा।"]),
@@ -88,11 +111,17 @@ replies = {
 replies["help_no"]["hinglish"] = ["Madad karna chaht{a} hoon, par abhi hum ek dusre ko zyada jaante nahi."]
 flavour = dict(cheerful=R(["Haha!", "Oh wow!"], ["Arre waah!", "Haha!"], ["अरे वाह!"]), reserved=R(["Hmm.", "Well..."], ["Ji.", "Hmm."], ["जी।"]), witty=R(["Ah, the big question.", "Breaking news:"], ["Dekho bhai,", "Kanpuria style mein bolun toh,"], ["देखिए जनाब,"]), blunt=R(["Look,", "Straight answer:"], ["Seedhi baat:", "Suno,"], ["सीधी बात:"]))
 messages = ["Kya chal raha hai? Long time!", "Moti Jheel is so nice this evening. You should come out.", "How was your day?", "Aaj chai bahut acchi bani thi. Thought of you.", "All good with you? Tell me if you need anything."]
+calls = dict(
+ tapri=["Oye {player}! Kahan hai? Tapri pe aa ja, garam chai ready hai!", "Hello {player}? Bahut din ho gaye yaar. Come to the tapri, chai is on me.", "{player}, abhi free hai? Let's sit at the tapri for a bit. I have news."],
+ park=["{player}! The weather is too good to stay in. Park chalein?", "Hello {player}, come for a walk in the park? Thoda ghoom ke aate hain."],
+ chat=["Hello {player}! Kuch nahi, bas aise hi phone kiya. How are you?", "{player}! Match dekha kal? What a finish! Aur bata, sab theek?", "Hi {player}, I was just thinking of our old days. Kya chal raha hai?"])
 vehicles = [dict(id=i, name=n, kind=k, price=p, rent=r, tank=t, kmpl=e, top=s, wear=w) for i, n, k, p, r, t, e, s, w in [
     ("scooter_used", "Used scooter", "scooter", 18000, 200, 5, 42, 14, 1.6), ("scooter_new", "New scooter", "scooter", 78000, 0, 6, 50, 17, .8),
+    ("bike_used", "Used motorcycle", "bike", 34000, 300, 10, 55, 19, 1.5), ("bike_new", "New motorcycle", "bike", 92000, 0, 11, 60, 23, .7),
     ("car_used", "Used hatchback", "car", 145000, 900, 35, 15, 22, 1.4), ("car_new", "New hatchback", "car", 480000, 0, 37, 20, 26, .7)]]
-units = [dict(id="unit_lake", name="Moti Jheel lakeside unit", rent=4500, footfall=1.3), dict(id="unit_gumti", name="Gumti market unit", rent=3200, footfall=1.05), dict(id="unit_lane", name="Coaching lane unit", rent=1900, footfall=.75)]
-out = dict(vehicles=vehicles, units=units, petrol=98, places=places, items=items, education=education, skills=skills, careers=careers, interview=interview, backgrounds=backgrounds, population=population, interests=interests, replies=replies, flavour=flavour, messages=messages)
+units = [dict(id="unit_lake", name="Moti Jheel lakeside unit", rent=4500, footfall=1.3), dict(id="unit_gumti", name="Gumti market unit", rent=3200, footfall=1.05), dict(id="unit_lane", name="Coaching lane unit", rent=1900, footfall=.75),
+ dict(id="unit_gate", name="IIT gate unit", rent=3800, footfall=1.2, area="kalyanpur")]
+out = dict(districts=districts, metro=metro, roads=roads, vehicles=vehicles, units=units, petrol=98, places=places, items=items, education=education, skills=skills, careers=careers, interview=interview, backgrounds=backgrounds, population=population, interests=interests, replies=replies, flavour=flavour, messages=messages, calls=calls)
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game", "data", "content.json")
 json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("content.json:", len(careers), "careers,", len(jobs), "NPC jobs,", population["count"], "people")

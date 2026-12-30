@@ -40,13 +40,17 @@ json Simulation::cmd_talk_start(const json& c) {
     if (!n) return fail("Nobody is there.");
     json w = where_is(*n);
     if (w["doing"] == "sleeping") return fail((*n)["name"].get<std::string>() + " is asleep.");
+    bool phone = c.value("phone", false);
+    if (phone && !(s_["relationships"].contains(std::to_string(id)) && rel(id)["contact"].get<bool>())) return fail("You don't have this number.");
+    if (phone && rel(id)["trust"].get<double>() < 8) return fail((*n)["name"].get<std::string>() + " isn't picking up.");
     bool known = s_["relationships"].contains(std::to_string(id));
     auto& r = rel(id);
     std::string first = (*n)["name"].get<std::string>(); first = first.substr(0, first.find(' '));
     std::string say;
     json out = {{"ok", true}, {"msg", ""}};
+    if (phone) say = "Hello " + s_["player"]["name"].get<std::string>() + "! " + (w["doing"] == "working" ? "I'm at work, but tell me." : "Haan, bolo!");
     for (auto& i : s_["invites"])
-        if (i["npc"] == id && i["status"] == "accepted" && w["doing"] == "waiting for you") {
+        if (!phone && i["npc"] == id && i["status"] == "accepted" && w["doing"] == "waiting for you") {
             i["status"] = "attended";
             out["delta"] = shift(id, 5, 7, 2, 0);
             need("happiness", 10);
@@ -109,9 +113,11 @@ json Simulation::run_action(int id, const json& a) {
         if (fr < 6) return fail(name + " would rather get to know you first.");
         for (auto& i : s_["invites"]) if (i["npc"] == id && (i["status"] == "pending" || i["status"] == "accepted")) return fail("You already have a plan with " + name + ".");
         std::string pl = a.value("place", "cafe");
-        if (pl != "cafe" && pl != "park" && pl != "temple") pl = "cafe";
+        if (pl != "cafe" && pl != "park" && pl != "temple" && pl != "tapri") pl = "cafe";
+        pl = local(n, pl);
         int64_t at = int64_t(day()) * kDayMin + 18 * 60;
         if (minute() > at - 60) at += kDayMin;
+        if (a.value("soon", false) && tod() >= 6 * 60 && tod() < 21 * 60) at = (minute() + 45) / 5 * 5;
         int k = s_["next_invite"]; s_["next_invite"] = k + 1;
         bool from_npc = a.value("from_npc", false);
         s_["invites"].push_back({{"id", k}, {"npc", id}, {"who", name}, {"place", pl}, {"minute", at}, {"when", stamp(at)}, {"status", from_npc ? "pending" : "accepted"}});
@@ -140,7 +146,8 @@ json Simulation::local_reply(int id, const std::string& text) {
         else key = "help_unknown";
     }
     if (key == "contact") action = {{"type", "share_contact"}};
-    if (key == "invite") action = {{"type", "invite"}, {"place", has("city") && has_word(lower_ascii(text), "mandir") ? "temple" : "cafe"}};
+    if (key == "invite") action = {{"type", "invite"}, {"place", has("city") && has_word(lower_ascii(text), "mandir") ? "temple" : has_word(lower_ascii(text), "tapri") ? "tapri" : "cafe"},
+        {"soon", has_word(lower_ascii(text), "now") || has_word(lower_ascii(text), "abhi")}};
     json res;
     if (action["type"] != "none") {
         // Ask the rules first, then speak: the words always match what happened.
